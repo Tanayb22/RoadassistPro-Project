@@ -1,0 +1,462 @@
+[
+  {
+    "user_input": "engine not cranking",
+    "diagnosed_issue": "starter_system_failure",
+    "immediate_actions": [
+      "Check battery connections for corrosion",
+      "Listen for clicking sound when turning key",
+      "Test battery voltage with multimeter",
+      "Try tapping starter motor gently with tool"
+    ],
+    "possible_causes": [
+      "Dead battery",
+      "Faulty starter motor",
+      "Bad ignition switch",
+      "Starter solenoid failure"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Jump start vehicle or replace battery",
+      "Replace starter motor if no clicking sound",
+      "Check and clean battery terminals",
+      "Test starter relay and fuses"
+    ]
+  },
+  {
+    "user_input": "starter sounds weak or slow",
+    "diagnosed_issue": "low_battery_power",
+    "immediate_actions": [
+      "Turn off all electrical accessories",
+      "Check battery terminal connections",
+      "Attempt jump start",
+      "Listen for unusual grinding noises"
+    ],
+    "possible_causes": [
+      "Weak battery",
+      "Corroded battery terminals",
+      "Poor ground connection",
+      "Starter motor wearing out"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Charge or replace battery",
+      "Clean battery terminals with wire brush",
+      "Check alternator charging output",
+      "Test starter motor current draw"
+    ]
+  },
+  {
+    "user_input": "dashboard lights dim when starting",
+    "diagnosed_issue": "battery_charge_issue",
+    "immediate_actions": [
+      "Turn off headlights and accessories",
+      "Check battery age and condition",
+      "Inspect alternator belt tension",
+      "Test battery voltage"
+    ],
+    "possible_causes": [
+      "Old battery losing capacity",
+      "Alternator not charging properly",
+      "Parasitic electrical drain",
+      "Loose alternator belt"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Replace battery if over 3 years old",
+      "Test alternator output (should be 13.5-14.5V)",
+      "Check for parasitic drains with multimeter",
+      "Tighten or replace alternator belt"
+    ]
+  },
+  {
+    "user_input": "single click when turning key",
+    "diagnosed_issue": "starter_solenoid_issue",
+    "immediate_actions": [
+      "Check battery charge level",
+      "Inspect starter wiring connections",
+      "Test starter solenoid operation",
+      "Verify ground connections"
+    ],
+    "possible_causes": [
+      "Starter solenoid failure",
+      "Insufficient battery power",
+      "Bad starter motor",
+      "Wiring harness issues"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Replace starter solenoid or entire starter",
+      "Ensure battery is fully charged",
+      "Check voltage drop to starter",
+      "Inspect ignition switch wiring"
+    ]
+  },
+  {
+    "user_input": "multiple rapid clicks when starting",
+    "diagnosed_issue": "insufficient_battery_power",
+    "immediate_actions": [
+      "Attempt jump start immediately",
+      "Check battery terminal connections",
+      "Turn off all electrical loads",
+      "Test battery voltage under load"
+    ],
+    "possible_causes": [
+      "Completely dead battery",
+      "Poor battery connections",
+      "Faulty starter relay",
+      "Severely discharged battery"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Jump start and recharge battery",
+      "Clean and tighten battery terminals",
+      "Replace battery if it won't hold charge",
+      "Check charging system operation"
+    ]
+  },
+  {
+    "user_input": "engine turns over but won't start",
+    "diagnosed_issue": "fuel_or_ignition_issue",
+    "immediate_actions": [
+      "Check fuel gauge level",
+      "Listen for fuel pump hum when key on",
+      "Check for spark at plugs",
+      "Scan for diagnostic trouble codes"
+    ],
+    "possible_causes": [
+      "No fuel delivery",
+      "Ignition system failure",
+      "Security system activated",
+      "Crankshaft position sensor failure"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Check fuel pump operation and pressure",
+      "Test ignition coils and spark plugs",
+      "Verify security system isn't immobilizing",
+      "Replace crankshaft position sensor if faulty"
+    ]
+  },
+  {
+    "user_input": "engine died while driving",
+    "diagnosed_issue": "fuel_system_failure",
+    "immediate_actions": [
+      "Safely pull over to shoulder",
+      "Turn on hazard lights",
+      "Check fuel level immediately",
+      "Attempt restart after 2 minutes"
+    ],
+    "possible_causes": [
+      "Fuel pump failure",
+      "Ignition module overheating",
+      "Broken timing belt",
+      "Electrical connection failure"
+    ],
+    "emergency_level": "high",
+    "solutions": [
+      "Replace fuel pump and filter",
+      "Check ignition control module",
+      "Inspect timing belt condition",
+      "Test alternator and charging system"
+    ]
+  },
+  {
+    "user_input": "rough engine idle",
+    "diagnosed_issue": "combustion_imbalance",
+    "immediate_actions": [
+      "Check for check engine light",
+      "Listen for misfire sounds",
+      "Monitor RPM fluctuations",
+      "Check vacuum lines for leaks"
+    ],
+    "possible_causes": [
+      "Dirty fuel injectors",
+      "Faulty spark plugs",
+      "Vacuum leaks",
+      "Dirty throttle body"
+    ],
+    "emergency_level": "low",
+    "solutions": [
+      "Clean fuel injectors and throttle body",
+      "Replace spark plugs and ignition coils",
+      "Smoke test for vacuum leaks",
+      "Clean or replace MAF sensor"
+    ]
+  },
+  {
+    "user_input": "loss of power when accelerating",
+    "diagnosed_issue": "fuel_delivery_issue",
+    "immediate_actions": [
+      "Check air filter condition",
+      "Listen for unusual exhaust sounds",
+      "Monitor fuel consumption",
+      "Check for diagnostic codes"
+    ],
+    "possible_causes": [
+      "Clogged fuel filter",
+      "Failing fuel pump",
+      "Restricted exhaust system",
+      "Turbocharger issues (if equipped)"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Replace fuel filter",
+      "Test fuel pressure",
+      "Check catalytic converter for blockage",
+      "Inspect turbocharger system"
+    ]
+  },
+  {
+    "user_input": "engine overheating",
+    "diagnosed_issue": "cooling_system_failure",
+    "immediate_actions": [
+      "Turn off AC immediately",
+      "Turn heater to maximum",
+      "Pull over safely and shut off engine",
+      "Check coolant level when cool"
+    ],
+    "possible_causes": [
+      "Low coolant level",
+      "Faulty thermostat",
+      "Water pump failure",
+      "Radiator fan not working"
+    ],
+    "emergency_level": "high",
+    "solutions": [
+      "Top up coolant and check for leaks",
+      "Replace thermostat",
+      "Test water pump operation",
+      "Check radiator fan operation and relay"
+    ]
+  },
+  {
+    "user_input": "white smoke from exhaust",
+    "diagnosed_issue": "coolant_leak_internally",
+    "immediate_actions": [
+      "Check coolant level immediately",
+      "Monitor temperature gauge",
+      "Check oil for milky appearance",
+      "Look for external coolant leaks"
+    ],
+    "possible_causes": [
+      "Blown head gasket",
+      "Cracked cylinder head",
+      "Faulty intake manifold gasket",
+      "Engine block damage"
+    ],
+    "emergency_level": "high",
+    "solutions": [
+      "Perform compression test",
+      "Check for combustion gases in coolant",
+      "Replace head gasket if confirmed",
+      "Machine cylinder head if warped"
+    ]
+  },
+  {
+    "user_input": "brakes grinding noise",
+    "diagnosed_issue": "brake_pad_wear",
+    "immediate_actions": [
+      "Avoid hard braking",
+      "Test brakes at low speed",
+      "Check brake fluid level",
+      "Inspect through wheel spokes"
+    ],
+    "possible_causes": [
+      "Worn brake pads",
+      "Damaged rotors",
+      "Worn brake hardware",
+      "Missing brake pad material"
+    ],
+    "emergency_level": "high",
+    "solutions": [
+      "Replace brake pads immediately",
+      "Resurface or replace rotors",
+      "Lubricate brake hardware",
+      "Flush brake fluid if contaminated"
+    ]
+  },
+  {
+    "user_input": "car pulling to one side",
+    "diagnosed_issue": "alignment_or_brake_issue",
+    "immediate_actions": [
+      "Check tire pressures",
+      "Test on flat straight road",
+      "Check for brake drag",
+      "Inspect tire wear patterns"
+    ],
+    "possible_causes": [
+      "Improper wheel alignment",
+      "Stuck brake caliper",
+      "Uneven tire wear",
+      "Suspension component failure"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Perform wheel alignment",
+      "Replace stuck brake caliper",
+      "Rotate or replace tires",
+      "Inspect suspension components"
+    ]
+  },
+  {
+    "user_input": "transmission slipping",
+    "diagnosed_issue": "transmission_fluid_issue",
+    "immediate_actions": [
+      "Check transmission fluid level",
+      "Note fluid color and smell",
+      "Avoid hard acceleration",
+      "Check for diagnostic codes"
+    ],
+    "possible_causes": [
+      "Low transmission fluid",
+      "Burnt fluid indicating internal wear",
+      "Faulty transmission solenoids",
+      "Worn clutch packs (automatic)"
+    ],
+    "emergency_level": "high",
+    "solutions": [
+      "Top up transmission fluid",
+      "Change fluid and filter if dirty",
+      "Replace transmission solenoids",
+      "Rebuild transmission if severely worn"
+    ]
+  },
+  {
+    "user_input": "AC blowing warm air",
+    "diagnosed_issue": "ac_system_malfunction",
+    "immediate_actions": [
+      "Check AC compressor engagement",
+      "Feel AC lines for temperature difference",
+      "Listen for unusual noises",
+      "Check cabin air filter"
+    ],
+    "possible_causes": [
+      "Low refrigerant charge",
+      "Faulty AC compressor",
+      "Clogged condenser",
+      "Electrical control issue"
+    ],
+    "emergency_level": "low",
+    "solutions": [
+      "Recharge AC system with refrigerant",
+      "Replace AC compressor if failed",
+      "Clean condenser of debris",
+      "Check AC pressure switches and relays"
+    ]
+  },
+  {
+    "user_input": "electrical issues multiple systems",
+    "diagnosed_issue": "charging_system_failure",
+    "immediate_actions": [
+      "Check battery voltage",
+      "Test alternator output",
+      "Inspect belt condition",
+      "Check for loose ground connections"
+    ],
+    "possible_causes": [
+      "Failing alternator",
+      "Bad battery",
+      "Loose drive belt",
+      "Corroded ground connections"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Replace alternator if output low",
+      "Replace battery if weak",
+      "Tighten or replace drive belt",
+      "Clean and secure all ground connections"
+    ]
+  },
+  {
+    "user_input": "check engine light on",
+    "diagnosed_issue": "engine_management_issue",
+    "immediate_actions": [
+      "Note if light is solid or flashing",
+      "Check for performance issues",
+      "Verify gas cap is tight",
+      "Get diagnostic codes read"
+    ],
+    "possible_causes": [
+      "Loose fuel cap",
+      "Oxygen sensor failure",
+      "Catalytic converter issues",
+      "Various sensor failures"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Tighten or replace fuel cap",
+      "Replace faulty oxygen sensors",
+      "Address specific diagnostic codes",
+      "Clear codes after repairs"
+    ]
+  },
+  {
+    "user_input": "steering wheel vibration",
+    "diagnosed_issue": "wheel_balance_issue",
+    "immediate_actions": [
+      "Check tire pressures",
+      "Note speed when vibration occurs",
+      "Inspect tires for damage",
+      "Check wheel weights"
+    ],
+    "possible_causes": [
+      "Unbalanced wheels",
+      "Bent wheel rim",
+      "Worn suspension components",
+      "Brake rotor warping"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Balance all four wheels",
+      "Replace bent wheels",
+      "Inspect and replace suspension parts",
+      "Resurface or replace brake rotors"
+    ]
+  },
+  {
+    "user_input": "fuel smell in vehicle",
+    "diagnosed_issue": "fuel_system_leak",
+    "immediate_actions": [
+      "Stop driving immediately",
+      "Check for visible fuel leaks",
+      "Ventilate vehicle interior",
+      "Inspect fuel lines and connections"
+    ],
+    "possible_causes": [
+      "Leaking fuel line",
+      "Faulty fuel injector seals",
+      "Fuel tank leak",
+      "Charcoal canister issues"
+    ],
+    "emergency_level": "critical",
+    "solutions": [
+      "Replace leaking fuel lines",
+      "Replace fuel injector seals",
+      "Repair or replace fuel tank",
+      "Replace charcoal canister"
+    ]
+  },
+  {
+    "user_input": "battery keeps dying",
+    "diagnosed_issue": "parasitic_drain",
+    "immediate_actions": [
+      "Test battery condition",
+      "Check alternator charging",
+      "Look for lights left on",
+      "Test for parasitic drain"
+    ],
+    "possible_causes": [
+      "Parasitic electrical drain",
+      "Faulty alternator",
+      "Old battery",
+      "Short circuit in wiring"
+    ],
+    "emergency_level": "medium",
+    "solutions": [
+      "Find and fix parasitic drain",
+      "Replace alternator if not charging",
+      "Install new battery",
+      "Repair short circuits in wiring"
+    ]
+  }
+]

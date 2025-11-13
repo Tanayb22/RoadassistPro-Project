@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Complete Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #94a3b8;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            padding: 2rem 0;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px 12px 0 0;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 0;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: var(--light);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--secondary);
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab:hover:not(.active) {
+            background: #f1f5f9;
+            color: var(--dark);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 0 0 12px 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-header h2 {
+            color: var(--dark);
+            font-size: 1.5rem;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .data-table th {
+            background: var(--light);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-in-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-in-stock {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-out-of-stock {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* Forms */
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-section h2 {
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Messages */
+        .message {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        /* Loading States */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--secondary);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Analytics Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .analytics-card, .report-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .analytics-card h3, .report-card h3 {
+            margin: 0 0 1rem 0;
+            color: var(--dark);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Metrics Styling */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .metric-label {
+            display: block;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Status and Stats Styling */
+        .status-breakdown, .customer-stats, .service-stats, .inventory-stats {
+            margin-bottom: 1.5rem;
+        }
+
+        .status-breakdown h4, .top-customers h4, .service-types h4, .top-items h4 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* Customer and Item Lists */
+        .customer-item, .service-item, .item-row, .revenue-item, .trend-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .customer-item:last-child, .service-item:last-child, .item-row:last-child, 
+        .revenue-item:last-child, .trend-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Reports Grid */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .revenue-stats, .monthly-trends {
+            margin-bottom: 1.5rem;
+        }
+
+        .revenue-total {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--border);
+            font-weight: bold;
+        }
+
+        /* Warning styles */
+        .warning {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                padding: 0.75rem;
+            }
+            
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <i class="fas fa-cogs"></i>
+                    <span>Admin Dashboard</span>
+                </a>
+                <div class="admin-info">
+                    <span>Welcome, <span id="adminUsername">Admin</span></span>
+                    <button id="logoutBtn" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1>Admin Dashboard</h1>
+                <p>Complete management system for your automotive business</p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <a href="godown_manager_dashboard.html" class="btn btn-success">
+                    <i class="fas fa-warehouse"></i> Inventory Management
+                </a>
+                <button class="btn btn-secondary">
+                    <i class="fas fa-plus"></i> Add New Service
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-file-export"></i> Generate Report
+                </button>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <h3>Total Users</h3>
+                    <div class="stat-value" id="totalUsers">-</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-tie"></i>
+                    <h3>Total Employees</h3>
+                    <div class="stat-value" id="totalEmployees">-</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-tools"></i>
+                    <h3>Service Requests</h3>
+                    <div class="stat-value" id="totalServices">-</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-road"></i>
+                    <h3>Roadside Assists</h3>
+                    <div class="stat-value" id="totalRoadside">-</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-cog"></i>
+                    <h3>Spare Parts</h3>
+                    <div class="stat-value" id="totalParts">-</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Total Orders</h3>
+                    <div class="stat-value" id="totalOrders">-</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Total Revenue</h3>
+                    <div class="stat-value" id="totalRevenue">-</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <h3>Total Profit</h3>
+                    <div class="stat-value" id="totalProfit">-</div>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="tabs">
+                <button class="tab active" data-tab="overview">Overview</button>
+                <button class="tab" data-tab="users">Users & Employees</button>
+                <button class="tab" data-tab="services">Service Requests</button>
+                <button class="tab" data-tab="spareparts">Spare Parts</button>
+                <button class="tab" data-tab="orders">Orders</button>
+                <button class="tab" data-tab="analytics">Advanced Analytics</button>
+                <button class="tab" data-tab="reports">Financial Reports</button>
+                <button class="tab" data-tab="add-employee">Add Employee</button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div class="tab-content active" id="overview-tab">
+                <div class="tab-header">
+                    <h2>Business Overview</h2>
+                </div>
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-chart-line"></i> Quick Stats</h3>
+                        <div id="overviewStats" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading overview statistics...</p>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Alerts</h3>
+                        <div id="overviewAlerts" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading alerts...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users & Employees Tab -->
+            <div class="tab-content" id="users-tab">
+                <div class="tab-header">
+                    <h2>Users & Employees Management</h2>
+                </div>
+                <div id="usersTable">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading users and employees...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Requests Tab -->
+            <div class="tab-content" id="services-tab">
+                <div class="tab-header">
+                    <h2>Service Requests</h2>
+                </div>
+                <div id="servicesTable">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading service requests...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spare Parts Tab -->
+            <div class="tab-content" id="spareparts-tab">
+                <div class="tab-header">
+                    <h2>Spare Parts Inventory</h2>
+                </div>
+                <div id="sparePartsTable">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading spare parts inventory...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div class="tab-content" id="orders-tab">
+                <div class="tab-header">
+                    <h2>Customer Orders</h2>
+                </div>
+                <div id="ordersTable">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading orders...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Analytics Tab -->
+            <div class="tab-content" id="analytics-tab">
+                <div class="tab-header">
+                    <h2>Advanced Business Analytics</h2>
+                    <button id="refreshAnalytics" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt"></i> Refresh Analytics
+                    </button>
+                </div>
+                
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-chart-line"></i> Performance Metrics</h3>
+                        <div id="performanceMetrics" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading performance metrics...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-users"></i> Customer Analytics</h3>
+                        <div id="customerAnalytics" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading customer analytics...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-cogs"></i> Service Performance</h3>
+                        <div id="serviceAnalytics" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading service analytics...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-boxes"></i> Inventory Health</h3>
+                        <div id="inventoryAnalytics" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading inventory analytics...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Reports Tab -->
+            <div class="tab-content" id="reports-tab">
+                <div class="tab-header">
+                    <h2>Financial Reports & Insights</h2>
+                </div>
+                
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3><i class="fas fa-money-bill-wave"></i> Revenue Breakdown</h3>
+                        <div id="revenueBreakdown" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading revenue data...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3><i class="fas fa-calendar-alt"></i> Monthly Trends</h3>
+                        <div id="monthlyTrends" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading trend data...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3><i class="fas fa-chart-pie"></i> Service Distribution</h3>
+                        <div id="serviceDistribution" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading distribution data...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Employee Tab -->
+            <div class="tab-content" id="add-employee-tab">
+                <div class="form-section">
+                    <h2>Add New Employee</h2>
+                    <form id="addEmployeeForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="username">Username</label>
+                                <input type="text" id="username" name="username" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <input type="password" id="password" name="password" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Add Employee
+                        </button>
+                        <div id="addEmployeeMessage" class="message"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        // DOM Elements
+        const adminUsername = document.getElementById('adminUsername');
+        const usersTable = document.getElementById('usersTable');
+        const servicesTable = document.getElementById('servicesTable');
+        const sparePartsTable = document.getElementById('sparePartsTable');
+        const ordersTable = document.getElementById('ordersTable');
+        const addEmployeeForm = document.getElementById('addEmployeeForm');
+        const addEmployeeMessage = document.getElementById('addEmployeeMessage');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // Check authentication and load data
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth-status');
+                const data = await response.json();
+                
+                if (!data.authenticated || data.user.role !== 'admin') {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                adminUsername.textContent = data.user.username;
+                await fetchAdminData();
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/login';
+            }
+        }
+
+        // Fetch all admin data
+        async function fetchAdminData() {
+            try {
+                const response = await fetch('/api/admin/dashboard-data');
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderAnalytics(data.analytics);
+                    renderUsersTable(data.users, data.employees);
+                    renderServicesTable(data.doorServices, data.roadsideAssists);
+                    renderOverviewStats(data.analytics);
+                } else {
+                    showError('Failed to load dashboard data');
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showError('Network error. Failed to load data.');
+            }
+            
+            // Fetch spare parts and orders separately
+            await fetchSpareParts();
+            await fetchOrders();
+        }
+
+        // Enhanced: Fetch comprehensive analytics data
+        async function fetchComprehensiveAnalytics() {
+            try {
+                const [analyticsResponse, userAnalyticsResponse, serviceAnalyticsResponse, inventoryAnalyticsResponse] = await Promise.all([
+                    fetch('/api/admin/comprehensive-analytics'),
+                    fetch('/api/admin/user-analytics'),
+                    fetch('/api/admin/service-analytics'),
+                    fetch('/api/admin/inventory-analytics')
+                ]);
+
+                const analyticsData = await analyticsResponse.json();
+                const userAnalytics = await userAnalyticsResponse.json();
+                const serviceAnalytics = await serviceAnalyticsResponse.json();
+                const inventoryAnalytics = await inventoryAnalyticsResponse.json();
+
+                if (analyticsData.success) {
+                    renderEnhancedAnalytics(analyticsData.analytics);
+                    renderPerformanceMetrics(analyticsData.analytics);
+                }
+
+                if (userAnalytics.success) {
+                    renderCustomerAnalytics(userAnalytics);
+                }
+
+                if (serviceAnalytics.success) {
+                    renderServiceAnalytics(serviceAnalytics.serviceAnalytics);
+                }
+
+                if (inventoryAnalytics.success) {
+                    renderInventoryAnalytics(inventoryAnalytics.inventoryAnalytics);
+                }
+
+            } catch (error) {
+                console.error('Error loading comprehensive analytics:', error);
+                showError('Failed to load advanced analytics');
+            }
+        }
+
+        // Fetch spare parts data
+        async function fetchSpareParts() {
+            try {
+                const response = await fetch('/api/parts');
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderSparePartsTable(data.parts);
+                } else {
+                    sparePartsTable.innerHTML = `<p class="error">Failed to load spare parts: ${data.message}</p>`;
+                }
+            } catch (error) {
+                console.error('Error fetching spare parts:', error);
+                sparePartsTable.innerHTML = `<p class="error">Network error loading spare parts</p>`;
+            }
+        }
+
+        // Fetch orders data
+        async function fetchOrders() {
+            try {
+                const response = await fetch('/api/orders');
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderOrdersTable(data.orders);
+                } else {
+                    ordersTable.innerHTML = `<p class="error">Failed to load orders: ${data.message}</p>`;
+                }
+            } catch (error) {
+                console.error('Error fetching orders:', error);
+                ordersTable.innerHTML = `<p class="error">Network error loading orders</p>`;
+            }
+        }
+
+        // Render basic analytics data
+        function renderAnalytics(analytics) {
+            document.getElementById('totalUsers').textContent = analytics.totalUsers || 0;
+            document.getElementById('totalEmployees').textContent = analytics.totalEmployees || 0;
+            document.getElementById('totalServices').textContent = analytics.totalDoorServiceRequests || 0;
+            document.getElementById('totalRoadside').textContent = analytics.totalRoadsideAssistRequests || 0;
+            document.getElementById('totalRevenue').textContent = `₹${(analytics.totalRevenue || 0).toLocaleString()}`;
+            document.getElementById('totalProfit').textContent = `₹${(analytics.totalProfit || 0).toLocaleString()}`;
+            
+            // Update parts and orders counts if available
+            if (analytics.totalSpareParts) {
+                document.getElementById('totalParts').textContent = analytics.totalSpareParts;
+            }
+            if (analytics.totalOrders) {
+                document.getElementById('totalOrders').textContent = analytics.totalOrders;
+            }
+        }
+
+        // NEW: Render overview stats
+        function renderOverviewStats(analytics) {
+            const overviewStatsElement = document.getElementById('overviewStats');
+            const overviewAlertsElement = document.getElementById('overviewAlerts');
+            
+            if (overviewStatsElement) {
+                const statsHtml = `
+                    <div class="metric-grid">
+                        <div class="metric">
+                            <span class="metric-label">Completion Rate</span>
+                            <span class="metric-value">${analytics.completionRate || '0'}%</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Avg Order Value</span>
+                            <span class="metric-value">₹${(analytics.averageOrderValue || 0).toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <div class="status-breakdown">
+                        <h4>Quick Stats</h4>
+                        <div class="stat">
+                            <span>Active Users:</span>
+                            <span>${analytics.totalUsers || 0}</span>
+                        </div>
+                        <div class="stat">
+                            <span>Pending Services:</span>
+                            <span>${analytics.doorServiceStatus?.pending || 0}</span>
+                        </div>
+                        <div class="stat">
+                            <span>Monthly Revenue:</span>
+                            <span>₹${(analytics.monthlyRevenue || 0).toLocaleString()}</span>
+                        </div>
+                    </div>
+                `;
+                overviewStatsElement.innerHTML = statsHtml;
+            }
+
+            if (overviewAlertsElement) {
+                const alerts = [];
+                if ((analytics.lowStockItems || 0) > 5) {
+                    alerts.push(`${analytics.lowStockItems} items are low in stock`);
+                }
+                if ((analytics.doorServiceStatus?.pending || 0) > 10) {
+                    alerts.push('High number of pending services');
+                }
+
+                const alertsHtml = alerts.length > 0 
+                    ? alerts.map(alert => `<div class="message warning">${alert}</div>`).join('')
+                    : '<div class="message success">All systems operational</div>';
+                
+                overviewAlertsElement.innerHTML = alertsHtml;
+            }
+        }
+
+        // NEW: Render enhanced analytics for advanced dashboard
+        function renderEnhancedAnalytics(analytics) {
+            // Update all stat cards with comprehensive data
+            document.getElementById('totalUsers').textContent = analytics.totalUsers || 0;
+            document.getElementById('totalEmployees').textContent = analytics.totalEmployees || 0;
+            document.getElementById('totalServices').textContent = analytics.totalDoorServiceRequests || 0;
+            document.getElementById('totalRoadside').textContent = analytics.totalRoadsideAssistRequests || 0;
+            document.getElementById('totalParts').textContent = analytics.totalSpareParts || 0;
+            document.getElementById('totalOrders').textContent = analytics.totalOrders || 0;
+            document.getElementById('totalRevenue').textContent = `₹${(analytics.totalRevenue || 0).toLocaleString()}`;
+            document.getElementById('totalProfit').textContent = `₹${(analytics.totalProfit || 0).toLocaleString()}`;
+        }
+
+        // NEW: Render customer analytics
+        function renderCustomerAnalytics(userData) {
+            const customerAnalyticsElement = document.getElementById('customerAnalytics');
+            if (!customerAnalyticsElement) return;
+
+            const customerHtml = `
+                <div class="customer-stats">
+                    <div class="stat">
+                        <span>Total Customers:</span>
+                        <strong>${userData.summary.totalCustomers}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Active Customers:</span>
+                        <strong>${userData.summary.activeCustomers}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Avg Customer Value:</span>
+                        <strong>₹${userData.summary.averageCustomerValue.toFixed(2)}</strong>
+                    </div>
+                </div>
+                <div class="top-customers">
+                    <h4>Top 5 Customers</h4>
+                    ${userData.summary.topCustomers.slice(0, 5).map(customer => `
+                        <div class="customer-item">
+                            <span>${customer.username}</span>
+                            <span>₹${customer.customerValue.toFixed(2)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            customerAnalyticsElement.innerHTML = customerHtml;
+        }
+
+        // NEW: Render service analytics
+        function renderServiceAnalytics(serviceData) {
+            const serviceAnalyticsElement = document.getElementById('serviceAnalytics');
+            if (!serviceAnalyticsElement) return;
+
+            const serviceHtml = `
+                <div class="service-stats">
+                    <div class="stat">
+                        <span>Total Services:</span>
+                        <strong>${serviceData.totalServices}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Door Service Completion:</span>
+                        <strong>${serviceData.completionRate.doorServices}%</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Roadside Completion:</span>
+                        <strong>${serviceData.completionRate.roadside}%</strong>
+                    </div>
+                </div>
+                <div class="service-types">
+                    <h4>Service Distribution</h4>
+                    ${Object.entries(serviceData.serviceTypeDistribution || {}).map(([type, count]) => `
+                        <div class="service-item">
+                            <span>${type}:</span>
+                            <span>${count}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            serviceAnalyticsElement.innerHTML = serviceHtml;
+        }
+
+        // NEW: Render inventory analytics
+        function renderInventoryAnalytics(inventoryData) {
+            const inventoryAnalyticsElement = document.getElementById('inventoryAnalytics');
+            if (!inventoryAnalyticsElement) return;
+
+            const inventoryHtml = `
+                <div class="inventory-stats">
+                    <div class="stat">
+                        <span>Total Items:</span>
+                        <strong>${inventoryData.totalItems}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Inventory Value:</span>
+                        <strong>₹${inventoryData.inventoryValue.toFixed(2)}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Low Stock Items:</span>
+                        <strong class="${inventoryData.lowStockItems > 5 ? 'warning' : ''}">${inventoryData.lowStockItems}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Inventory Health:</span>
+                        <strong>${inventoryData.inventoryHealth}</strong>
+                    </div>
+                </div>
+                <div class="top-items">
+                    <h4>Top Selling Items</h4>
+                    ${(inventoryData.topSellingItems || []).map(item => `
+                        <div class="item-row">
+                            <span>${item.name}</span>
+                            <span>${item.quantity} sold</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            inventoryAnalyticsElement.innerHTML = inventoryHtml;
+        }
+
+        // NEW: Render performance metrics
+        function renderPerformanceMetrics(analytics) {
+            const performanceMetricsElement = document.getElementById('performanceMetrics');
+            if (!performanceMetricsElement) return;
+
+            const metricsHtml = `
+                <div class="metric-grid">
+                    <div class="metric">
+                        <span class="metric-label">Completion Rate</span>
+                        <span class="metric-value">${analytics.completionRate || '0'}%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Avg Order Value</span>
+                        <span class="metric-value">₹${(analytics.averageOrderValue || 0).toFixed(2)}</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Monthly Growth</span>
+                        <span class="metric-value">+${analytics.monthlyOrders || 0} orders</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Inventory Health</span>
+                        <span class="metric-value">${analytics.lowStockItems || 0} low stock</span>
+                    </div>
+                </div>
+                <div class="status-breakdown">
+                    <h4>Service Status</h4>
+                    <div>Pending: ${analytics.doorServiceStatus?.pending || 0}</div>
+                    <div>Completed: ${analytics.doorServiceStatus?.completed || 0}</div>
+                    <div>In Progress: ${analytics.doorServiceStatus?.['in-progress'] || 0}</div>
+                </div>
+            `;
+            
+            performanceMetricsElement.innerHTML = metricsHtml;
+        }
+
+        // Render users and employees table
+        function renderUsersTable(users, employees) {
+            if (!users || users.length === 0) {
+                usersTable.innerHTML = '<p>No users found.</p>';
+                return;
+            }
+            
+            let html = `
+                <h3 style="margin-bottom: 1rem; color: var(--dark);">Users (${users.length})</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Registered On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            users.forEach(user => {
+                html += `
+                    <tr>
+                        <td>${user.username || 'N/A'}</td>
+                        <td>${user.email || 'N/A'}</td>
+                        <td>${user.phone || 'N/A'}</td>
+                        <td><span class="status-badge ${user.role === 'admin' ? 'status-in-progress' : 'status-pending'}">${user.role || 'N/A'}</span></td>
+                        <td>${user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `</tbody></table>`;
+            
+            if (employees && employees.length > 0) {
+                html += `
+                    <h3 style="margin: 2rem 0 1rem 0; color: var(--dark);">Employees (${employees.length})</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Registered On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                employees.forEach(employee => {
+                    html += `
+                        <tr>
+                            <td>${employee.username || 'N/A'}</td>
+                            <td>${employee.email || 'N/A'}</td>
+                            <td><span class="status-badge ${employee.role === 'admin' ? 'status-in-progress' : 'status-pending'}">${employee.role || 'N/A'}</span></td>
+                            <td>${employee.createdAt ? new Date(employee.createdAt).toLocaleDateString() : 'N/A'}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `</tbody></table>`;
+            }
+            
+            usersTable.innerHTML = html;
+        }
+
+        // Render services table
+        function renderServicesTable(doorServices, roadsideAssists) {
+            if ((!doorServices || doorServices.length === 0) && (!roadsideAssists || roadsideAssists.length === 0)) {
+                servicesTable.innerHTML = '<p>No service requests found.</p>';
+                return;
+            }
+            
+            let html = '';
+            
+            if (doorServices && doorServices.length > 0) {
+                html += `
+                    <h3 style="margin-bottom: 1rem; color: var(--dark);">Door Services (${doorServices.length})</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Vehicle</th>
+                                <th>Service Type</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                doorServices.forEach(service => {
+                    html += `
+                        <tr>
+                            <td>${service.userName || 'N/A'}</td>
+                            <td>${service.vehicleModel || 'N/A'} (${service.vehicleYear || 'N/A'})</td>
+                            <td>${service.serviceType || 'N/A'}</td>
+                            <td><span class="status-badge ${service.status === 'completed' ? 'status-completed' : 'status-pending'}">${service.status || 'N/A'}</span></td>
+                            <td>${service.createdAt ? new Date(service.createdAt).toLocaleDateString() : 'N/A'}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `</tbody></table>`;
+            }
+            
+            if (roadsideAssists && roadsideAssists.length > 0) {
+                html += `
+                    <h3 style="margin: 2rem 0 1rem 0; color: var(--dark);">Roadside Assistance (${roadsideAssists.length})</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Vehicle</th>
+                                <th>Issue</th>
+                                <th>Status</th>
+                                <th>Requested On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                roadsideAssists.forEach(request => {
+                    html += `
+                        <tr>
+                            <td>${request.userName || 'N/A'}</td>
+                            <td>${request.vehicleModel || 'N/A'} (${request.vehicleType || 'N/A'})</td>
+                            <td>${request.issueType || 'N/A'}</td>
+                            <td><span class="status-badge ${request.status === 'completed' ? 'status-completed' : 'status-pending'}">${request.status || 'N/A'}</span></td>
+                            <td>${request.createdAt ? new Date(request.createdAt).toLocaleDateString() : 'N/A'}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `</tbody></table>`;
+            }
+            
+            servicesTable.innerHTML = html;
+        }
+
+        // Render spare parts table
+        function renderSparePartsTable(parts) {
+            if (!parts || parts.length === 0) {
+                sparePartsTable.innerHTML = '<p>No spare parts found.</p>';
+                document.getElementById('totalParts').textContent = '0';
+                return;
+            }
+            
+            document.getElementById('totalParts').textContent = parts.length;
+            
+            let html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Reorder Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            parts.forEach(part => {
+                html += `
+                    <tr>
+                        <td>${part.sku || 'N/A'}</td>
+                        <td>${part.name || 'N/A'}</td>
+                        <td>₹${(part.price || 0).toFixed(2)}</td>
+                        <td>${part.quantity || 0}</td>
+                        <td><span class="status-badge ${part.status === 'in-stock' ? 'status-in-stock' : 'status-out-of-stock'}">${part.status || 'N/A'}</span></td>
+                        <td>${part.reorderLevel || 0}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `</tbody></table>`;
+            sparePartsTable.innerHTML = html;
+        }
+
+        // Render orders table
+        function renderOrdersTable(orders) {
+            if (!orders || orders.length === 0) {
+                ordersTable.innerHTML = '<p>No orders found.</p>';
+                document.getElementById('totalOrders').textContent = '0';
+                return;
+            }
+            
+            document.getElementById('totalOrders').textContent = orders.length;
+            
+            let html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Payment Status</th>
+                            <th>Order Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            orders.forEach(order => {
+                html += `
+                    <tr>
+                        <td>${order.orderNumber || 'N/A'}</td>
+                        <td>${order.userName || order.userId || 'N/A'}</td>
+                        <td>${order.items ? order.items.length : 0} items</td>
+                        <td>₹${(order.total || 0).toFixed(2)}</td>
+                        <td><span class="status-badge ${order.paymentStatus === 'paid' ? 'status-paid' : 'status-pending'}">${order.paymentStatus || 'N/A'}</span></td>
+                        <td><span class="status-badge ${order.orderStatus === 'delivered' ? 'status-completed' : 'status-pending'}">${order.orderStatus || 'N/A'}</span></td>
+                        <td>${order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `</tbody></table>`;
+            ordersTable.innerHTML = html;
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'message error';
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            // Add to first tab content
+            const firstTab = document.querySelector('.tab-content.active');
+            if (firstTab) {
+                firstTab.appendChild(errorDiv);
+            }
+        }
+
+        // Enhanced tab switching functionality
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show corresponding content
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === `${tabId}-tab`) {
+                        content.classList.add('active');
+                        
+                        // Load analytics data when analytics tab is opened
+                        if (tabId === 'analytics') {
+                            fetchComprehensiveAnalytics();
+                        }
+                        
+                        // Load financial reports when reports tab is opened
+                        if (tabId === 'reports') {
+                            loadFinancialReports();
+                        }
+                    }
+                });
+            });
+        });
+
+        // NEW: Load financial reports
+        async function loadFinancialReports() {
+            try {
+                const response = await fetch('/api/admin/financial-reports');
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderFinancialReports(data.financialReports);
+                }
+            } catch (error) {
+                console.error('Error loading financial reports:', error);
+            }
+        }
+
+        // NEW: Render financial reports
+        function renderFinancialReports(financialData) {
+            const revenueBreakdownElement = document.getElementById('revenueBreakdown');
+            const monthlyTrendsElement = document.getElementById('monthlyTrends');
+            const serviceDistributionElement = document.getElementById('serviceDistribution');
+
+            if (revenueBreakdownElement) {
+                const revenueHtml = `
+                    <div class="revenue-stats">
+                        ${Object.entries(financialData.revenueByServiceType || {}).map(([service, amount]) => `
+                            <div class="revenue-item">
+                                <span>${service}:</span>
+                                <strong>₹${amount.toLocaleString()}</strong>
+                            </div>
+                        `).join('')}
+                        <div class="revenue-total">
+                            <span>Total Revenue:</span>
+                            <strong>₹${(financialData.totalRevenue || 0).toLocaleString()}</strong>
+                        </div>
+                    </div>
+                `;
+                revenueBreakdownElement.innerHTML = revenueHtml;
+            }
+
+            if (monthlyTrendsElement) {
+                const trendsHtml = `
+                    <div class="monthly-trends">
+                        ${Object.entries(financialData.monthlyRevenue || {}).map(([month, revenue]) => `
+                            <div class="trend-item">
+                                <span>${month}:</span>
+                                <span>₹${revenue.toLocaleString()}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                monthlyTrendsElement.innerHTML = trendsHtml;
+            }
+        }
+
+        // Add employee form submission
+        addEmployeeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                username: form.username.value,
+                email: form.email.value,
+                password: form.password.value
+            };
+            
+            try {
+                const response = await fetch('/api/admin/add-employee', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    addEmployeeMessage.textContent = result.message;
+                    addEmployeeMessage.className = 'message success';
+                    addEmployeeMessage.style.display = 'block';
+                    form.reset();
+                    
+                    // Refresh employees data
+                    setTimeout(() => {
+                        fetchAdminData();
+                    }, 1000);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                addEmployeeMessage.textContent = error.message;
+                addEmployeeMessage.className = 'message error';
+                addEmployeeMessage.style.display = 'block';
+            }
+            
+            setTimeout(() => {
+                addEmployeeMessage.style.display = 'none';
+            }, 5000);
+        });
+        
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login';
+        });
+
+        // Refresh analytics button
+        document.getElementById('refreshAnalytics')?.addEventListener('click', fetchComprehensiveAnalytics);
+        
+        // Initialize the dashboard
+        checkAuth();
+    });
+    </script>
+</body>
+</html>

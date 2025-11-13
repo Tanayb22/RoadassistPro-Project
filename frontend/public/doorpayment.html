@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Doorstep Vehicle Services</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Variables for consistent theming */
+        :root {
+            --primary: #1a237e;
+            --primary-light: #534bae;
+            --secondary: #4CAF50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --info: #2196f3;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* Global styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f2f5 0%, #e0e7ff 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Payment container */
+        .payment-container {
+            max-width: 900px;
+            width: 100%;
+            background: #fff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        /* Header section */
+        .payment-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-header h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.8rem;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Content section */
+        .payment-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .payment-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card styling */
+        .card {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-title {
+            color: var(--primary);
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Request summary */
+        .info-item {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .info-label {
+            min-width: 120px;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .info-value {
+            color: var(--dark);
+        }
+
+        /* Bill table */
+        .bill-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .bill-table th, 
+        .bill-table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .bill-table th {
+            background-color: rgba(26, 35, 126, 0.05);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .bill-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .bill-table .total-row {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        /* QR Section */
+        .qr-section {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border: 2px dashed var(--primary-light);
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            transition: var(--transition);
+        }
+
+        .qr-section:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .qr-title {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .qr-img {
+            width: 180px;
+            height: 180px;
+            border: 8px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin: 0 auto 15px;
+        }
+
+        .qr-note {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Action buttons */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 480px) {
+            .actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .btn-tertiary {
+            background: var(--info);
+            color: white;
+            grid-column: span 2;
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .btn-tertiary {
+                grid-column: span 1;
+            }
+        }
+
+        .btn-tertiary:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+        }
+
+        /* Success message */
+        .success-message {
+            margin-top: 25px;
+            padding: 15px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Status indicator */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-pending {
+            background: #fff8e1;
+            color: #f57c00;
+        }
+
+        .status-confirmed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+    <script>
+        function calculateServiceBill(serviceData) {
+            // Base service prices (INR)
+            const servicePrices = {
+                'car-wash-basic': 299,
+                'car-wash-premium': 799,
+                'maintenance-basic': 1499,
+                'maintenance-comprehensive': 2999,
+                'detailing-interior': 1999,
+                'detailing-exterior': 2499
+            };
+            
+            // Discounts based on frequency
+            const frequencyDiscounts = {
+                'one-time': 0,
+                'weekly': 0.10,
+                'bi-weekly': 0.15,
+                'monthly': 0.20
+            };
+            
+            // Package price adjustments
+            const packagePrices = {
+                'oil-change': -600, // Oil change only is cheaper than full service
+                'standard': 0,
+                'premium': 500,
+                'complete': 1000,
+                'basic': 0,
+                'deep-clean': 500,
+                'paint-correction': 1000,
+                'ceramic-coating': 2500
+            };
+            
+            const gstRate = 0.18;
+            
+            // Get base price
+            let basePrice = servicePrices[serviceData.serviceType] || 0;
+            
+            // Apply frequency discount if applicable
+            const frequency = serviceData.serviceOptions['car-wash-frequency'] || 
+                             serviceData.serviceOptions['premium-wash-frequency'];
+            const discountRate = frequencyDiscounts[frequency] || 0;
+            const discount = Math.round(basePrice * discountRate);
+            
+            // Apply package adjustments if applicable
+            let packageAdjustment = 0;
+            if (serviceData.serviceOptions['maintenance-type']) {
+                packageAdjustment = packagePrices[serviceData.serviceOptions['maintenance-type']] || 0;
+            } else if (serviceData.serviceOptions['comprehensive-type']) {
+                packageAdjustment = packagePrices[serviceData.serviceOptions['comprehensive-type']] || 0;
+            } else if (serviceData.serviceOptions['interior-package']) {
+                packageAdjustment = packagePrices[serviceData.serviceOptions['interior-package']] || 0;
+            } else if (serviceData.serviceOptions['exterior-package']) {
+                packageAdjustment = packagePrices[serviceData.serviceOptions['exterior-package']] || 0;
+            }
+            
+            const subtotal = basePrice - discount + packageAdjustment;
+            const gst = Math.round(subtotal * gstRate);
+            const total = subtotal + gst;
+
+            return { 
+                basePrice, 
+                discount, 
+                discountRate: discountRate * 100,
+                packageAdjustment,
+                gst, 
+                total 
+            };
+        }
+    </script>
+</head>
+<body>
+    <div class="payment-container">
+        <div class="payment-header">
+            <h2><i class="fas fa-credit-card"></i> Payment</h2>
+            <div class="logo">
+                <i class="fas fa-car"></i>
+                Doorstep Vehicle Services
+            </div>
+        </div>
+
+        <div class="payment-content">
+            <div class="left-column">
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-info-circle"></i> Service Summary
+                        <span class="status status-pending">
+                            <i class="fas fa-clock"></i> Pending
+                        </span>
+                    </h3>
+                    <div id="serviceSummary"></div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-receipt"></i> Bill Details</h3>
+                    <div class="bill" id="bill"></div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-qrcode"></i> Payment Options</h3>
+                    
+                    <div class="actions">
+                        <button id="payNowBtn" class="btn btn-primary">
+                            <i class="fas fa-qrcode"></i> Pay Now
+                        </button>
+                        <button id="payLaterBtn" class="btn btn-secondary">
+                            <i class="fas fa-clock"></i> Pay Later
+                        </button>
+                        <a href="dashboard.html" class="btn btn-tertiary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+
+                    <div class="qr-section hidden" id="qrSection">
+                        <h4 class="qr-title">Scan QR Code to Pay</h4>
+                        <img id="qrImg" class="qr-img" alt="QR Code" />
+                        <p class="qr-note">Use any UPI app to scan and complete payment</p>
+                    </div>
+
+                    <div class="success-message hidden" id="successMsg">
+                        <i class="fas fa-check-circle"></i> 
+                        Service booked successfully! Our executive will contact you soon.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Load last service booking
+    const savedService = sessionStorage.getItem('lastServiceBooking');
+    
+    // For demo purposes, creating sample data if none exists
+    let serviceData;
+    
+    if (!savedService) {
+        // Create sample data for demonstration
+        serviceData = {
+            userName: "Rahul Sharma",
+            userPhone: "+91 98765 43210",
+            vehicleType: "car",
+            vehicleCompany: "Hyundai",
+            vehicleModel: "Creta",
+            vehicleYear: "2020",
+            serviceType: "car-wash-premium",
+            serviceOptions: {
+                "premium-wash-frequency": "monthly"
+            },
+            serviceDate: "2023-12-15",
+            serviceTime: "11:00-13:00",
+            location: {
+                address: "123, Main Street, Bengaluru, Karnataka"
+            },
+            timestamp: new Date().toISOString()
+        };
+    } else {
+        // Use actual saved data
+        serviceData = JSON.parse(savedService);
+    }
+    
+    const bill = calculateServiceBill(serviceData);
+
+    // Format service type for display
+    function formatServiceType(type) {
+        const serviceNames = {
+            'car-wash-basic': 'Basic Car Wash',
+            'car-wash-premium': 'Premium Car Wash',
+            'maintenance-basic': 'Basic Maintenance',
+            'maintenance-comprehensive': 'Comprehensive Maintenance',
+            'detailing-interior': 'Interior Detailing',
+            'detailing-exterior': 'Exterior Detailing'
+        };
+        return serviceNames[type] || type;
+    }
+
+    // Format service options for display
+    function formatServiceOptions(options) {
+        let result = [];
+        for (const key in options) {
+            if (options.hasOwnProperty(key)) {
+                const value = options[key];
+                let displayValue = value;
+                
+                // Format frequency options
+                if (key.includes('frequency')) {
+                    displayValue = value.charAt(0).toUpperCase() + value.slice(1);
+                }
+                
+                // Format package options
+                if (key.includes('type') || key.includes('package')) {
+                    displayValue = value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g, ' ');
+                }
+                
+                result.push(displayValue);
+            }
+        }
+        return result.join(', ') || 'Standard';
+    }
+
+    // Render service summary
+    const serviceDiv = document.getElementById('serviceSummary');
+    const serviceDate = serviceData.serviceDate ? new Date(serviceData.serviceDate).toLocaleDateString() : 'Not specified';
+    
+    serviceDiv.innerHTML = `
+        <div class="info-item">
+            <span class="info-label">Name:</span>
+            <span class="info-value">${serviceData.userName}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Phone:</span>
+            <span class="info-value">${serviceData.userPhone}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Vehicle:</span>
+            <span class="info-value">${serviceData.vehicleCompany} ${serviceData.vehicleModel} (${serviceData.vehicleYear})</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Service:</span>
+            <span class="info-value">${formatServiceType(serviceData.serviceType)}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Options:</span>
+            <span class="info-value">${formatServiceOptions(serviceData.serviceOptions)}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Date & Time:</span>
+            <span class="info-value">${serviceDate}, ${serviceData.serviceTime}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Address:</span>
+            <span class="info-value">${serviceData.location.address || 'Address not specified'}</span>
+        </div>
+    `;
+
+    // Render bill
+    const billDiv = document.getElementById('bill');
+    billDiv.innerHTML = `
+        <table class="bill-table">
+            <tbody>
+                <tr><td>Service Charge</td><td>₹ ${bill.basePrice}</td></tr>
+                ${bill.discount > 0 ? `<tr><td>Discount (${bill.discountRate}%)</td><td>- ₹ ${bill.discount}</td></tr>` : ''}
+                ${bill.packageAdjustment !== 0 ? `<tr><td>Package Adjustment</td><td>${bill.packageAdjustment > 0 ? '+' : ''} ₹ ${Math.abs(bill.packageAdjustment)}</td></tr>` : ''}
+                <tr><td>GST (18%)</td><td>₹ ${bill.gst}</td></tr>
+                <tr class="total-row"><td>Total Amount</td><td>₹ ${bill.total}</td></tr>
+            </tbody>
+        </table>
+    `;
+
+    // QR for pay now
+    function setQr(amount, note) {
+        const text = encodeURIComponent(`Pay Rs ${amount} for ${note}`);
+        const url = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${text}`;
+        document.getElementById('qrImg').src = url;
+    }
+
+    // Handlers
+    document.getElementById('payNowBtn').addEventListener('click', () => {
+        setQr(bill.total, `${formatServiceType(serviceData.serviceType)} - ${serviceData.vehicleCompany} ${serviceData.vehicleModel}`);
+        document.getElementById('qrSection').classList.remove('hidden');
+        document.getElementById('successMsg').classList.add('hidden');
+        
+        // Update status
+        document.querySelector('.status').className = 'status status-confirmed';
+        document.querySelector('.status').innerHTML = '<i class="fas fa-check-circle"></i> Payment Pending';
+    });
+
+    document.getElementById('payLaterBtn').addEventListener('click', () => {
+        document.getElementById('qrSection').classList.add('hidden');
+        document.getElementById('successMsg').classList.remove('hidden');
+        
+        // Update status
+        document.querySelector('.status').className = 'status status-confirmed';
+        document.querySelector('.status').innerHTML = '<i class="fas fa-check-circle"></i> Confirmed';
+        
+        // ✨ New "Thank you" message for "Pay Later"
+        document.getElementById('successMsg').innerHTML = '<i class="fas fa-check-circle"></i> Thank you for booking! Our mechanic will arrive at your specified location to collect the keys and perform the service.';
+        document.getElementById('successMsg').classList.remove('hidden');
+    });
+</script>
+</body>
+</html>

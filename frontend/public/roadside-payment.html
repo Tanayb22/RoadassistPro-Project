@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - RoadAssist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .glow {
+            animation: glow 8s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            0% { opacity: 0.6; }
+            50% { opacity: 0.8; }
+            100% { opacity: 0.6; }
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .mobile-menu.active {
+            max-height: 500px;
+        }
+        
+        /* Custom styles for the payment page */
+        .payment-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .service-terminal {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .price-display {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            border: 2px solid #3b82f6;
+        }
+        
+        .payment-method-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .payment-method-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+        
+        .payment-method-card.selected {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+        
+        .pay-button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-weight: 600;
+            padding: 16px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .pay-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .status-tracking {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .tracking-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .tracking-step:not(:last-child):after {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 50px;
+            bottom: -20px;
+            width: 2px;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+        
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .step-icon.active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+        }
+        
+        .step-icon.completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        
+        .step-description {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .tab-button {
+            padding: 12px 20px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Pulse animation for active step */
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); }
+        }
+        
+        .step-icon.pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Glow effects -->
+    <div class="fixed -z-10 w-full h-full overflow-hidden">
+        <div class="absolute top-20 -left-20 w-80 h-80 rounded-full bg-blue-400 opacity-20 filter blur-3xl glow"></div>
+        <div class="absolute top-1/2 -right-20 w-96 h-96 rounded-full bg-blue-300 opacity-20 filter blur-3xl glow animation-delay-2000"></div>
+        <div class="absolute bottom-20 left-1/4 w-64 h-64 rounded-full bg-orange-300 opacity-20 filter blur-3xl glow animation-delay-4000"></div>
+    </div>
+
+    <!-- Simplified Navigation with only back button -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="text-2xl font-bold text-blue-600 flex items-center">
+                        <i class="fas fa-arrow-left mr-3 text-lg"></i>
+                        RoadAssist
+                    </a>
+                </div>
+                
+                <div class="flex items-center">
+                    <a href="/dashboard" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-medium flex items-center">
+                        <i class="fas fa-tachometer-alt mr-2"></i>
+                        Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Payment & Service Tracking</h1>
+            <p class="mt-2 text-gray-600">Complete your payment and track your service in real-time</p>
+        </div>
+        
+        <!-- Tab Navigation -->
+        <div class="flex border-b border-gray-200 mb-8">
+            <button class="tab-button active" data-tab="payment">
+                <i class="fas fa-credit-card mr-2"></i>Payment
+            </button>
+            <button class="tab-button" data-tab="tracking">
+                <i class="fas fa-map-marker-alt mr-2"></i>Service Tracking
+            </button>
+        </div>
+        
+        <div class="payment-container p-6">
+            <!-- Payment Tab -->
+            <div class="tab-content active" id="payment">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left Column - Service Details -->
+                    <div class="space-y-6">
+                        <div class="service-terminal">
+                            <h2 class="text-xl font-bold mb-4 flex items-center">
+                                <i class="fas fa-file-invoice mr-2"></i>Service Details
+                            </h2>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-blue-100">Service Type:</span>
+                                    <strong id="service-type">Loading...</strong>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-100">Vehicle:</span>
+                                    <strong id="vehicle-details">Loading...</strong>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-100">Location:</span>
+                                    <strong id="service-location" class="text-right">Loading...</strong>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-100">Request ID:</span>
+                                    <strong id="request-id">Loading...</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="price-display">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">Total Amount</h3>
+                            <div class="text-4xl font-bold text-blue-600 mb-2" id="total-amount">₹0</div>
+                            <p class="text-gray-600">Inclusive of all taxes and service charges</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column - Payment Methods -->
+                    <div class="space-y-6">
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-credit-card mr-2 text-blue-500"></i>Select Payment Method
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="payment-method-card" data-method="upi">
+                                <div class="flex items-center">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                        <i class="fas fa-qrcode text-blue-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">UPI Payment</h4>
+                                        <p class="text-gray-600 text-sm">Instant payment with UPI apps</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="payment-method-card" data-method="card">
+                                <div class="flex items-center">
+                                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                        <i class="fas fa-credit-card text-purple-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">Credit/Debit Card</h4>
+                                        <p class="text-gray-600 text-sm">Pay with your card securely</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="payment-method-card" data-method="cash">
+                                <div class="flex items-center">
+                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                        <i class="fas fa-money-bill-wave text-green-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">Cash on Service</h4>
+                                        <p class="text-gray-600 text-sm">Pay when service is completed</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="pay-button w-full flex items-center justify-center" id="pay-button">
+                            <i class="fas fa-lock mr-2"></i> PROCEED TO PAYMENT
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tracking Tab -->
+            <div class="tab-content" id="tracking">
+                <div class="status-tracking">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-map-marker-alt mr-2 text-blue-500"></i>Service Status
+                    </h2>
+                    
+                    <div class="space-y-2">
+                        <div class="tracking-step">
+                            <div class="step-icon completed" id="step-requested">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="step-content">
+                                <div class="step-title">Request Submitted</div>
+                                <div class="step-description">Your service request has been received</div>
+                            </div>
+                        </div>
+                        
+                        <div class="tracking-step">
+                            <div class="step-icon" id="step-assigned">
+                                <i class="fas fa-user-cog"></i>
+                            </div>
+                            <div class="step-content">
+                                <div class="step-title">Technician Assigned</div>
+                                <div class="step-description">A technician is being assigned to your request</div>
+                            </div>
+                        </div>
+                        
+                        <div class="tracking-step">
+                            <div class="step-icon" id="step-ontheway">
+                                <i class="fas fa-shipping-fast"></i>
+                            </div>
+                            <div class="step-content">
+                                <div class="step-title">On The Way</div>
+                                <div class="step-description">Our technician is on the way to your location</div>
+                            </div>
+                        </div>
+                        
+                        <div class="tracking-step">
+                            <div class="step-icon" id="step-completed">
+                                <i class="fas fa-check-double"></i>
+                            </div>
+                            <div class="step-content">
+                                <div class="step-title">Service Completed</div>
+                                <div class="step-description">Your service has been successfully completed</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <div class="flex items-center">
+                            <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                            <span class="text-blue-800 font-medium" id="status-message">Your request has been submitted successfully</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">RoadAssist</h3>
+                    <p class="text-gray-400">Your trusted platform for seamless roadside assistance and vehicle management.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Services</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">Roadside Assistance</a></li>
+                        <li><a href="#" class="hover:text-white">Scheduled Maintenance</a></li>
+                        <li><a href="#" class="hover:text-white">Spare Parts Store</a></li>
+                        <li><a href="#" class="hover:text-white">Vehicle Marketplace</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">About Us</a></li>
+                        <li><a href="#" class="hover:text-white">Contact</a></li>
+                        <li><a href="#" class="hover:text-white">Careers</a></li>
+                        <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-phone mr-2"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope mr-2"></i> support@roadassist.com</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> 123 Auto Street, City</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400">
+                <p>&copy; 2023 RoadAssist. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        feather.replace();
+        
+        // Service pricing
+        const servicePrices = {
+            'tyre puncture': 100,
+            'fuel delivery': 500,
+            'battery dead': 200,
+            'towing': 1500,
+            'others': 200
+        };
+
+        let currentRequest = null;
+        let selectedPaymentMethod = 'cash';
+        let statusInterval = null;
+
+        // Initialize payment page
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Get request data from session storage
+            const requestData = sessionStorage.getItem('lastRoadsideRequest');
+            
+            if (!requestData) {
+                alert('No service request detected. Please initiate emergency protocol.');
+                window.location.href = '/roadside';
+                return;
+            }
+
+            currentRequest = JSON.parse(requestData);
+            await loadRequestDetails();
+            setupPaymentMethods();
+            setupTabs();
+            startStatusTracking();
+        });
+
+        // Setup tab functionality
+        function setupTabs() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Deactivate all buttons and content
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+
+                    // Activate clicked button and its corresponding content
+                    button.classList.add('active');
+                    document.getElementById(button.dataset.tab).classList.add('active');
+                });
+            });
+        }
+
+        // Load request details
+        async function loadRequestDetails() {
+            const serviceType = currentRequest.issueType;
+            const price = servicePrices[serviceType] || 200;
+
+            document.getElementById('service-type').textContent = serviceType.toUpperCase();
+            document.getElementById('vehicle-details').textContent = 
+                `${currentRequest.vehicleType.toUpperCase()} - ${currentRequest.vehicleModel}`;
+            document.getElementById('service-location').textContent = 
+                currentRequest.location.address || 'Location details not available';
+            document.getElementById('request-id').textContent = currentRequest._id;
+            document.getElementById('total-amount').textContent = `₹${price}`;
+        }
+
+        // Setup payment method selection
+        function setupPaymentMethods() {
+            document.querySelectorAll('.payment-method-card').forEach(method => {
+                method.addEventListener('click', function() {
+                    document.querySelectorAll('.payment-method-card').forEach(m => {
+                        m.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    selectedPaymentMethod = this.getAttribute('data-method');
+                });
+            });
+
+            // Set cash as default
+            document.querySelector('.payment-method-card[data-method="cash"]').classList.add('selected');
+
+            // Pay button handler
+            document.getElementById('pay-button').addEventListener('click', processPayment);
+        }
+
+        // Process payment
+        async function processPayment() {
+            const button = document.getElementById('pay-button');
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> PROCESSING PAYMENT...';
+            button.disabled = true;
+
+            try {
+                const serviceType = currentRequest.issueType;
+                const amount = servicePrices[serviceType] || 200;
+
+                // Update payment status in database
+                const response = await fetch(`/api/roadside-assist/${currentRequest._id}/payment`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        paymentMethod: selectedPaymentMethod,
+                        amount: amount,
+                        paymentStatus: selectedPaymentMethod === 'cash' ? 'pending' : 'paid'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Payment processing failed');
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update current request with payment info
+                    currentRequest = data.request;
+                    sessionStorage.setItem('lastRoadsideRequest', JSON.stringify(currentRequest));
+                    
+                    showSuccess('Payment successful! Service has been confirmed.');
+                    
+                    // Automatically switch to tracking tab
+                    document.querySelector('.tab-button[data-tab="tracking"]').click();
+                } else {
+                    throw new Error(data.message || 'Payment failed');
+                }
+
+            } catch (error) {
+                console.error('Payment error:', error);
+                alert('Payment failed: ' + error.message);
+                button.innerHTML = '<i class="fas fa-lock mr-2"></i> PROCEED TO PAYMENT';
+                button.disabled = false;
+            }
+        }
+
+        // Real-time status tracking
+        function startStatusTracking() {
+            // Check status every 10 seconds
+            statusInterval = setInterval(updateServiceStatus, 10000);
+            updateServiceStatus(); // Initial check
+        }
+
+        async function updateServiceStatus() {
+            try {
+                const response = await fetch(`/api/roadside-assist/${currentRequest._id}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        updateStatusUI(data.request);
+                    }
+                }
+            } catch (error) {
+                console.error('Status update error:', error);
+            }
+        }
+
+        function updateStatusUI(request) {
+            const status = request.status;
+            const statusMessage = document.getElementById('status-message');
+            
+            // Reset all steps
+            document.querySelectorAll('.step-icon').forEach(icon => {
+                icon.classList.remove('active', 'completed', 'pulse');
+            });
+            
+            // Set steps based on status
+            document.getElementById('step-requested').classList.add('completed');
+            
+            switch(status) {
+                case 'pending':
+                    statusMessage.textContent = 'Your request has been submitted. We are finding the best technician for your service.';
+                    break;
+                case 'assigned':
+                    document.getElementById('step-assigned').classList.add('active', 'pulse');
+                    statusMessage.textContent = 'A technician has been assigned to your request and will contact you shortly.';
+                    break;
+                case 'in-progress':
+                    document.getElementById('step-assigned').classList.add('completed');
+                    document.getElementById('step-ontheway').classList.add('active', 'pulse');
+                    statusMessage.textContent = 'Our technician is on the way to your location. You can track their arrival in real-time.';
+                    break;
+                case 'completed':
+                    document.getElementById('step-assigned').classList.add('completed');
+                    document.getElementById('step-ontheway').classList.add('completed');
+                    document.getElementById('step-completed').classList.add('active', 'pulse');
+                    statusMessage.textContent = 'Service has been completed successfully. Thank you for choosing RoadAssist!';
+                    clearInterval(statusInterval); // Stop tracking when completed
+                    
+                    // Redirect to dashboard after a delay
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 5000);
+                    break;
+                case 'cancelled':
+                    statusMessage.textContent = 'Service request has been cancelled.';
+                    clearInterval(statusInterval);
+                    break;
+                default:
+                    statusMessage.textContent = 'Unknown service status. Please contact support.';
+                    break;
+            }
+        }
+
+        function showSuccess(message) {
+            const button = document.getElementById('pay-button');
+            button.innerHTML = `<i class="fas fa-check mr-2"></i> ${message}`;
+            button.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            button.disabled = true;
+        }
+    </script>
+</body>
+</html>

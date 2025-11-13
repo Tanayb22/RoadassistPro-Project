@@ -1,0 +1,145 @@
+/* General Body and Font Styling */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f4f8;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #343a40;
+}
+
+/* Main Container for the two-column layout */
+.form-map-container {
+    display: flex; /* This is the key property for splitting the columns */
+    gap: 30px; 
+    width: 100%;
+    max-width: 1200px;
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Container (Left Column) */
+.form-container {
+    flex: 1; /* This will make the form take up half the space */
+    display: flex;
+    flex-direction: column;
+    gap: 15px; 
+}
+
+/* Map Container (Right Column) */
+#map-container {
+    flex: 1; /* This will make the map take up the other half */
+    height: 500px; /* Set a fixed height to make the map visible */
+    border-radius: 12px;
+    overflow: hidden; 
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Rest of the form styling... */
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 1rem;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .form-map-container {
+        flex-direction: column; /* Stacks the form and map vertically */
+        padding: 20px;
+        gap: 20px;
+    }
+    #map-container {
+        height: 400px;
+    }
+}
+/* General Body and Font Styling */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f4f8; /* A modern, light background */
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #343a40; /* Dark gray for text */
+}
+
+/* Main Container for the two-column layout */
+.form-map-container {
+    display: flex; /* This is the key property for splitting the columns */
+    gap: 30px; 
+    width: 100%;
+    max-width: 1200px;
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Container (Left Column) */
+.form-container {
+    flex: 1; /* This will make the form take up half the space */
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Spacing between form elements */
+}
+
+/* Map Container (Right Column) */
+#map-container {
+    flex: 1; /* This will make the map take up the other half */
+    height: 500px; /* Set a fixed height to make the map visible */
+    border-radius: 12px;
+    overflow: hidden; /* Ensures the map's border-radius works */
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Rest of the form styling... */
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 1rem;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .form-map-container {
+        flex-direction: column; /* Stacks the form and map vertically */
+        padding: 20px;
+        gap: 20px;
+    }
+
+    #map-container {
+        height: 400px;
+    }
+}

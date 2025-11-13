@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadAssist Pro Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <!-- Add Leaflet CSS and JS for maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #4361ee;
+            --primary-light: #ebf0ff;
+            --secondary: #3f37c9;
+            --accent: #7209b7;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #f72585;
+            --dark: #212529;
+            --light: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fb 0%, #eef2ff 100%);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+        
+        #vanta-globe {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+        
+        .notification {
+            transition: all 0.3s ease;
+        }
+        
+        .service-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .tab-indicator {
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        /* Map container styles */
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 12px;
+            z-index: 1;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Custom popup styles */
+        .service-center-popup {
+            padding: 8px;
+        }
+        
+        .service-center-popup h3 {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #1f2937;
+        }
+        
+        .service-center-popup p {
+            margin: 3px 0;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .service-center-popup .contact-btn {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 12px;
+            background-color: #4361ee;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: background-color 0.2s;
+        }
+        
+        .service-center-popup .contact-btn:hover {
+            background-color: #3a56d4;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .stats-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 40;
+        }
+        
+        .loading-spinner {
+            border: 2px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 2px solid #4361ee;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Fix for service center modal positioning */
+        .service-center-modal {
+            z-index: 9999;
+        }
+
+        /* Ensure proper stacking context */
+        .z-50 {
+            z-index: 50;
+        }
+
+        .z-40 {
+            z-index: 40;
+        }
+
+        .z-30 {
+            z-index: 30;
+        }
+    </style>
+</head>
+<body>
+    <div id="vanta-globe"></div>
+    
+    <!-- Notification System -->
+    <div id="notification" class="fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 notification hidden" style="max-width: 320px;">
+        <div class="flex items-start">
+            <i id="notification-icon" class="mr-3"></i>
+            <div>
+                <h4 id="notification-title" class="font-semibold"></h4>
+                <p id="notification-message" class="text-sm mt-1"></p>
+            </div>
+            <button onclick="hideNotification()" class="ml-auto text-gray-500 hover:text-gray-700">
+                <i data-feather="x"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Service Centers Modal -->
+    <div id="service-centers-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden service-center-modal">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6 pb-6 border-b border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800">Nearby Service Centers</h3>
+                    <button onclick="closeServiceCentersModal()" class="text-gray-500 hover:text-gray-700">
+                        <i data-feather="x"></i>
+                    </button>
+                </div>
+                
+                <div class="mb-6">
+                    <div id="map"></div>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium text-gray-800 mb-4">Available Service Centers</h4>
+                    <div id="service-centers-list" class="space-y-4">
+                        <div class="flex justify-center py-4">
+                            <div class="loading-spinner"></div>
+                            <span class="ml-2 text-gray-600">Loading service centers...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t border-gray-200 flex justify-end">
+                    <button onclick="closeServiceCentersModal()" class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="dashboard-header shadow-sm z-30">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md">
+                        <i data-feather="tool" class="text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">RoadAssist <span class="text-blue-600">Pro</span></h1>
+                        <p class="text-sm text-gray-600">Your Complete Vehicle Care Solution</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center space-x-3 glass-effect px-4 py-2 rounded-xl">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-100 to-purple-100 flex items-center justify-center shadow-sm">
+                            <i data-feather="user" class="text-blue-600"></i>
+                        </div>
+                        <div>
+                            <span id="username" class="font-medium text-gray-700">Loading...</span>
+                            <p class="text-xs text-gray-500" id="user-role">Loading...</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="flex items-center space-x-2 px-4 py-2 bg-white text-gray-600 hover:text-blue-600 rounded-lg shadow-sm hover:shadow transition-all">
+                        <i data-feather="log-out"></i>
+                        <span class="hidden md:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 container mx-auto px-4 py-8">
+            <!-- Welcome Section -->
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Welcome back, <span id="welcome-username">User</span>!</h2>
+                <p class="text-gray-600">Ready to take care of your vehicle today?</p>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stats-card rounded-xl p-5">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center mr-4">
+                            <i data-feather="calendar" class="text-blue-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Pending Services</p>
+                            <h3 class="text-2xl font-bold text-gray-800" id="pending-count">0</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-card rounded-xl p-5">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center mr-4">
+                            <i data-feather="check-circle" class="text-green-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Completed Services</p>
+                            <h3 class="text-2xl font-bold text-gray-800" id="completed-count">0</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-card rounded-xl p-5">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center mr-4">
+                            <i data-feather="shopping-bag" class="text-purple-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Active Orders</p>
+                            <h3 class="text-2xl font-bold text-gray-800" id="orders-count">0</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-card rounded-xl p-5">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-lg bg-orange-100 flex items-center justify-center mr-4">
+                            <i data-feather="star" class="text-orange-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Service Rating</p>
+                            <h3 class="text-2xl font-bold text-gray-800">4.8/5</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Dashboard Content -->
+            <div class="glass-effect rounded-2xl shadow-sm overflow-hidden">
+                <!-- Tab Navigation -->
+                <div class="border-b border-gray-200 relative">
+                    <div class="flex overflow-x-auto">
+                        <button data-tab="dashboard" class="px-6 py-4 font-medium text-gray-600 hover:text-blue-600 transition relative tab-btn active">
+                            <div class="flex items-center space-x-2">
+                                <i data-feather="grid"></i>
+                                <span>Dashboard</span>
+                            </div>
+                        </button>
+                        <button data-tab="history" class="px-6 py-4 font-medium text-gray-600 hover:text-blue-600 transition relative tab-btn">
+                            <div class="flex items-center space-x-2">
+                                <i data-feather="clock"></i>
+                                <span>History</span>
+                            </div>
+                        </button>
+                        <button data-tab="pending" class="px-6 py-4 font-medium text-gray-600 hover:text-blue-600 transition relative tab-btn">
+                            <div class="flex items-center space-x-2">
+                                <i data-feather="calendar"></i>
+                                <span>Pending</span>
+                            </div>
+                        </button>
+                        <button data-tab="orders" class="px-6 py-4 font-medium text-gray-600 hover:text-blue-600 transition relative tab-btn">
+                            <div class="flex items-center space-x-2">
+                                <i data-feather="shopping-cart"></i>
+                                <span>Orders</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="tab-indicator absolute bottom-0 left-0 h-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full transition-all duration-300"></div>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="p-6">
+                    <!-- Dashboard Tab -->
+                    <div id="dashboard" class="tab-content active">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Quick Services</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            <!-- Door Service Card -->
+                            <a href="/doorservice.html" class="service-card rounded-xl p-6 border border-purple-100">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shadow-md">
+                                        <i data-feather="home" class="text-white"></i>
+                                    </div>
+                                    <h3 class="ml-4 font-semibold text-lg text-gray-800">Door Service</h3>
+                                </div>
+                                <p class="text-gray-600 mb-4">Routine maintenance & cleaning at your doorstep</p>
+                                <div class="flex items-center text-purple-600 font-medium">
+                                    <span>Book Now</span>
+                                    <i data-feather="arrow-right" class="ml-2"></i>
+                                </div>
+                            </a>
+
+                            <!-- Roadside Assistance Card -->
+                            <a href="/roadside" class="service-card rounded-xl p-6 border border-red-100">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-md">
+                                        <i data-feather="tool" class="text-white"></i>
+                                    </div>
+                                    <h3 class="ml-4 font-semibold text-lg text-gray-800">Roadside Help</h3>
+                                </div>
+                                <p class="text-gray-600 mb-4">Emergency breakdown and towing service</p>
+                                <div class="flex items-center text-red-600 font-medium">
+                                    <span>Request Help</span>
+                                    <i data-feather="arrow-right" class="ml-2"></i>
+                                </div>
+                            </a>
+
+                            <!-- Spare Parts Card -->
+                            <a href="/spareparts" class="service-card rounded-xl p-6 border border-green-100">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center shadow-md">
+                                        <i data-feather="package" class="text-white"></i>
+                                    </div>
+                                    <h3 class="ml-4 font-semibold text-lg text-gray-800">Spare Parts</h3>
+                                </div>
+                                <p class="text-gray-600 mb-4">Order genuine parts directly to your home</p>
+                                <div class="flex items-center text-green-600 font-medium">
+                                    <span>Browse Parts</span>
+                                    <i data-feather="arrow-right" class="ml-2"></i>
+                                </div>
+                            </a>
+
+                           
+
+                            <!-- Nearby Service Centers Card -->
+                            <button onclick="openServiceCentersModal()" class="service-card rounded-xl p-6 border border-orange-100 text-left w-full">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-md">
+                                        <i data-feather="map-pin" class="text-white"></i>
+                                    </div>
+                                    <h3 class="ml-4 font-semibold text-lg text-gray-800">Nearby Service Centers</h3>
+                                </div>
+                                <p class="text-gray-600 mb-4">Find and contact nearby authorized service centers</p>
+                                <div class="flex items-center text-orange-600 font-medium">
+                                    <span>Find Centers</span>
+                                    <i data-feather="arrow-right" class="ml-2"></i>
+                                </div>
+                            </button>
+
+                            <!-- AI Assistant Card -->
+                            <a href="/ai-chatbot.html" class="service-card rounded-xl p-6 border border-blue-100">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-md">
+                                        <i data-feather="message-circle" class="text-white"></i>
+                                    </div>
+                                    <h3 class="ml-4 font-semibold text-lg text-gray-800">AI Assistant</h3>
+                                </div>
+                                <p class="text-gray-600 mb-4">Get instant help with our AI-powered assistant</p>
+                                <div class="flex items-center text-blue-600 font-medium">
+                                    <span>Chat Now</span>
+                                    <i data-feather="arrow-right" class="ml-2"></i>
+                                </div>
+                            </a>
+
+                            <!-- Marketplace Card -->
+                            <a href="/marketplace" class="service-card rounded-xl p-6 border border-yellow-100">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-yellow-500 to-yellow-600 flex items-center justify-center shadow-md">
+                                        <i data-feather="shopping-bag" class="text-white"></i>
+                                    </div>
+                                    <h3 class="ml-4 font-semibold text-lg text-gray-800">Marketplace</h3>
+                                </div>
+                                <p class="text-gray-600 mb-4">Browse quality used cars and bikes</p>
+                                <div class="flex items-center text-yellow-600 font-medium">
+                                    <span>Explore</span>
+                                    <i data-feather="arrow-right" class="ml-2"></i>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <!-- Recent Activity Section -->
+                        <div class="mt-12">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-6">Recent Activity</h2>
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <div id="recent-activity" class="space-y-4">
+                                    <div class="flex justify-center py-4">
+                                        <div class="loading-spinner"></div>
+                                        <span class="ml-2 text-gray-600">Loading recent activity...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Tab -->
+                    <div id="history" class="tab-content hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-gray-800">Service History</h2>
+                            <button onclick="exportHistory()" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition flex items-center">
+                                <i data-feather="download" class="mr-2"></i>
+                                Export History
+                            </button>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <div id="service-history" class="space-y-4">
+                                <div class="flex justify-center py-4">
+                                    <div class="loading-spinner"></div>
+                                    <span class="ml-2 text-gray-600">Loading service history...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Tab -->
+                    <div id="pending" class="tab-content hidden">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Pending Services</h2>
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <div id="pending-services" class="space-y-4">
+                                <div class="flex justify-center py-4">
+                                    <div class="loading-spinner"></div>
+                                    <span class="ml-2 text-gray-600">Loading pending services...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div id="orders" class="tab-content hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-gray-800">Your Orders</h2>
+                            <button onclick="trackAllOrders()" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition flex items-center">
+                                <i data-feather="shopping-cart" class="mr-2"></i>
+                                Track All Orders
+                            </button>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <div id="spare-parts-orders" class="space-y-4">
+                                <div class="flex justify-center py-4">
+                                    <div class="loading-spinner"></div>
+                                    <span class="ml-2 text-gray-600">Loading your orders...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200 py-6 mt-8">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i data-feather="tool" class="text-white"></i>
+                        </div>
+                        <span class="font-bold text-gray-800">RoadAssist <span class="text-blue-600">Pro</span></span>
+                    </div>
+                    <div class="text-center text-gray-500 text-sm">
+                        <p>&copy; 2023 RoadAssist Pro. All rights reserved.</p>
+                    </div>
+                    <div class="flex space-x-4 mt-4 md:mt-0">
+                        <a href="#" class="text-gray-500 hover:text-blue-600 transition">
+                            <i data-feather="help-circle"></i>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-blue-600 transition">
+                            <i data-feather="mail"></i>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-blue-600 transition">
+                            <i data-feather="phone"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="floating-action">
+        <button onclick="openServiceCentersModal()" class="w-14 h-14 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all">
+            <i data-feather="map-pin" class="text-white"></i>
+        </button>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="order-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <!-- Modal content will be injected here by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Vanta.js
+        VANTA.GLOBE({
+            el: "#vanta-globe",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: "#4361ee",
+            backgroundColor: "#f5f7fb",
+            size: 0.8
+        });
+
+        // Initialize Feather Icons
+        feather.replace();
+
+        // Global variables
+        let currentUser = null;
+        let map = null;
+        let userLocationMarker = null;
+        let serviceCenterMarkers = [];
+
+        // Tab System
+        const tabs = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const tabIndicator = document.querySelector('.tab-indicator');
+
+        function activateTab(tabName) {
+            // Update active tab button
+            tabs.forEach(tab => {
+                if (tab.dataset.tab === tabName) {
+                    tab.classList.add('active');
+                    // Move indicator
+                    const tabRect = tab.getBoundingClientRect();
+                    const containerRect = tab.parentElement.getBoundingClientRect();
+                    tabIndicator.style.width = `${tabRect.width}px`;
+                    tabIndicator.style.left = `${tabRect.left - containerRect.left}px`;
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Show corresponding content
+            tabContents.forEach(content => {
+                if (content.id === tabName) {
+                    content.classList.add('active');
+                    content.classList.remove('hidden');
+                } else {
+                    content.classList.remove('active');
+                    content.classList.add('hidden');
+                }
+            });
+            
+            // Load data for the tab if needed
+            switch(tabName) {
+                case 'history':
+                    loadServiceHistory();
+                    break;
+                case 'pending':
+                    loadPendingServices();
+                    break;
+                case 'orders':
+                    loadSparePartsOrders();
+                    break;
+                case 'dashboard':
+                    loadRecentActivity();
+                    break;
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+        });
+
+        // Initialize first tab
+        activateTab('dashboard');
+
+        // Service Centers Modal Functions
+        function openServiceCentersModal() {
+            document.getElementById('service-centers-modal').classList.remove('hidden');
+            setTimeout(initializeMap, 100);
+        }
+
+        function closeServiceCentersModal() {
+            document.getElementById('service-centers-modal').classList.add('hidden');
+            if (map) {
+                map.remove();
+                map = null;
+            }
+        }
+
+        function initializeMap() {
+            // Initialize the map
+            map = L.map('map').setView([20.5937, 78.9629], 5);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Try to get user's location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const userLat = position.coords.latitude;
+                        const userLng = position.coords.longitude;
+                        
+                        // Update map view to user's location
+                        map.setView([userLat, userLng], 13);
+                        
+                        // Add user location marker
+                        userLocationMarker = L.marker([userLat, userLng])
+                            .addTo(map)
+                            .bindPopup('Your Location')
+                            .openPopup();
+                            
+                        // Load nearby service centers
+                        loadNearbyServiceCenters(userLat, userLng);
+                    },
+                    function(error) {
+                        console.error('Error getting location:', error);
+                        // Load sample service centers if location access is denied
+                        loadSampleServiceCenters();
+                    }
+                );
+            } else {
+                // Load sample service centers if geolocation is not supported
+                loadSampleServiceCenters();
+            }
+        }
+
+        function loadNearbyServiceCenters(userLat, userLng) {
+            // In a real app, this would be an API call to get nearby service centers
+            // For demo purposes, we'll generate sample data
+            const sampleCenters = generateSampleServiceCenters(userLat, userLng);
+            displayServiceCenters(sampleCenters);
+            addServiceCentersToMap(sampleCenters);
+        }
+
+        function loadSampleServiceCenters() {
+            const sampleCenters = [
+                {
+                    id: 1,
+                    name: "Delhi Auto Care Center",
+                    address: "Connaught Place, New Delhi",
+                    phone: "+91 11 2345 6789",
+                    distance: "2.5 km",
+                    lat: 28.6139,
+                    lng: 77.2090,
+                    services: ["General Service", "AC Repair", "Tire Change"]
+                },
+                {
+                    id: 2,
+                    name: "Mumbai Motors Service",
+                    address: "Bandra West, Mumbai",
+                    phone: "+91 22 3456 7890",
+                    distance: "1.8 km",
+                    lat: 19.0760,
+                    lng: 72.8777,
+                    services: ["Engine Repair", "Brake Service", "Oil Change"]
+                },
+                {
+                    id: 3,
+                    name: "Bangalore Auto Experts",
+                    address: "Koramangala, Bangalore",
+                    phone: "+91 80 4567 8901",
+                    distance: "3.2 km",
+                    lat: 12.9716,
+                    lng: 77.5946,
+                    services: ["Electrical Repair", "Battery Replacement", "Car Wash"]
+                }
+            ];
+            
+            displayServiceCenters(sampleCenters);
+            addServiceCentersToMap(sampleCenters);
+        }
+
+        function generateSampleServiceCenters(userLat, userLng) {
+            const centers = [];
+            for (let i = 1; i <= 5; i++) {
+                const latOffset = (Math.random() - 0.5) * 0.1;
+                const lngOffset = (Math.random() - 0.5) * 0.1;
+                
+                const serviceTypes = [
+                    ["General Service", "AC Repair", "Tire Change"],
+                    ["Engine Repair", "Brake Service", "Oil Change"],
+                    ["Electrical Repair", "Battery Replacement", "Car Wash"],
+                    ["Transmission Service", "Wheel Alignment", "Denting"],
+                    ["Suspension Repair", "Clutch Service", "Car Detailing"]
+                ];
+                
+                centers.push({
+                    id: i,
+                    name: `Service Center ${i}`,
+                    address: `Address ${i}, Nearby Location`,
+                    phone: `+91 ${Math.floor(1000000000 + Math.random() * 9000000000)}`,
+                    distance: `${(Math.random() * 5 + 1).toFixed(1)} km`,
+                    lat: userLat + latOffset,
+                    lng: userLng + lngOffset,
+                    services: serviceTypes[i-1]
+                });
+            }
+            return centers;
+        }
+
+        function displayServiceCenters(centers) {
+            const listContainer = document.getElementById('service-centers-list');
+            let html = '';
+            
+            centers.forEach(center => {
+                html += `
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-semibold text-gray-800">${center.name}</h4>
+                                <p class="text-gray-600 text-sm mt-1">${center.address}</p>
+                                <div class="flex items-center mt-2">
+                                    <i data-feather="phone" class="w-4 h-4 text-gray-500 mr-1"></i>
+                                    <span class="text-gray-700">${center.phone}</span>
+                                </div>
+                                <div class="flex items-center mt-1">
+                                    <i data-feather="map-pin" class="w-4 h-4 text-gray-500 mr-1"></i>
+                                    <span class="text-gray-700">${center.distance} away</span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="callServiceCenter('${center.phone}')" class="px-3 py-1 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 transition flex items-center">
+                                    <i data-feather="phone" class="w-4 h-4 mr-1"></i> Call
+                                </button>
+                                <button onclick="getDirections(${center.lat}, ${center.lng})" class="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition flex items-center">
+                                    <i data-feather="navigation" class="w-4 h-4 mr-1"></i> Directions
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="flex flex-wrap gap-1">
+                                ${center.services.map(service => `
+                                    <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">${service}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            listContainer.innerHTML = html;
+            feather.replace();
+        }
+
+        function addServiceCentersToMap(centers) {
+            // Clear existing markers
+            serviceCenterMarkers.forEach(marker => map.removeLayer(marker));
+            serviceCenterMarkers = [];
+            
+            // Add new markers
+            centers.forEach(center => {
+                const marker = L.marker([center.lat, center.lng])
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="service-center-popup">
+                            <h3>${center.name}</h3>
+                            <p>${center.address}</p>
+                            <p>📞 ${center.phone}</p>
+                            <p>📍 ${center.distance} away</p>
+                            <div class="mt-2">
+                                <button onclick="callServiceCenter('${center.phone}')" class="contact-btn">
+                                    <i data-feather="phone" class="w-3 h-3 mr-1"></i> Call Now
+                                </button>
+                                <button onclick="getDirections(${center.lat}, ${center.lng})" class="contact-btn ml-2">
+                                    <i data-feather="navigation" class="w-3 h-3 mr-1"></i> Directions
+                                </button>
+                            </div>
+                        </div>
+                    `);
+                
+                serviceCenterMarkers.push(marker);
+            });
+        }
+
+        function callServiceCenter(phoneNumber) {
+            showNotification('Calling', `Initiating call to ${phoneNumber}`, 'info');
+            // In a real app, this would trigger the phone dialer
+            // window.location.href = `tel:${phoneNumber}`;
+        }
+
+        function getDirections(lat, lng) {
+            showNotification('Directions', 'Opening directions in maps app', 'info');
+            // In a real app, this would open the maps app with directions
+            // window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+        }
+
+        // API Functions
+        async function loadUserStats() {
+            try {
+                // Load pending services count
+                const pendingResponse = await fetch('/api/user/pending-services');
+                if (pendingResponse.ok) {
+                    const pendingData = await pendingResponse.json();
+                    const pendingCount = (pendingData.doorServices?.length || 0) + (pendingData.roadsideAssists?.length || 0);
+                    document.getElementById('pending-count').textContent = pendingCount;
+                }
+
+                // Load completed services count
+                const historyResponse = await fetch('/api/user/door-services/history');
+                if (historyResponse.ok) {
+                    const historyData = await historyResponse.json();
+                    document.getElementById('completed-count').textContent = historyData.history?.length || 0;
+                }
+
+                // Load orders count
+                if (currentUser) {
+                    const ordersResponse = await fetch(`/api/orders/user/${currentUser.id}`);
+                    if (ordersResponse.ok) {
+                        const ordersData = await ordersResponse.json();
+                        document.getElementById('orders-count').textContent = ordersData.orders?.length || 0;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user stats:', error);
+            }
+        }
+
+        async function loadRecentActivity() {
+            try {
+                const response = await fetch('/api/user/pending-services');
+                const data = await response.json();
+                
+                const activityContainer = document.getElementById('recent-activity');
+                
+                if (!data.doorServices?.length && !data.roadsideAssists?.length) {
+                    activityContainer.innerHTML = `
+                        <div class="flex items-center justify-center py-8 text-gray-500">
+                            <i data-feather="activity" class="mr-2"></i>
+                            <span>No recent activity to display</span>
+                        </div>
+                    `;
+                    feather.replace();
+                    return;
+                }
+
+                let html = '';
+                
+                // Add door services
+                if (data.doorServices) {
+                    data.doorServices.forEach(service => {
+                        html += `
+                            <div class="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-feather="home" class="text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Door Service - ${service.serviceType}</h4>
+                                        <p class="text-sm text-gray-600">Scheduled: ${new Date(service.serviceDate).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full">${service.status}</span>
+                            </div>
+                        `;
+                    });
+                }
+
+                // Add roadside assistance
+                if (data.roadsideAssists) {
+                    data.roadsideAssists.forEach(assist => {
+                        html += `
+                            <div class="flex items-center justify-between p-4 bg-red-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-feather="tool" class="text-red-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Roadside Assistance - ${assist.issueType}</h4>
+                                        <p class="text-sm text-gray-600">Requested: ${new Date(assist.createdAt).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 bg-red-100 text-red-800 text-sm rounded-full">${assist.status}</span>
+                            </div>
+                        `;
+                    });
+                }
+
+                activityContainer.innerHTML = html;
+                feather.replace();
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+                document.getElementById('recent-activity').innerHTML = `
+                    <div class="flex items-center justify-center py-8 text-red-500">
+                        <i data-feather="alert-circle" class="mr-2"></i>
+                        <span>Error loading recent activity</span>
+                    </div>
+                `;
+                feather.replace();
+            }
+        }
+
+        async function loadServiceHistory() {
+            try {
+                const response = await fetch('/api/user/door-services/history');
+                const data = await response.json();
+                
+                const historyContainer = document.getElementById('service-history');
+                
+                if (!data.history?.length) {
+                    historyContainer.innerHTML = `
+                        <div class="flex items-center justify-center py-8 text-gray-500">
+                            <i data-feather="clock" class="mr-2"></i>
+                            <span>No service history available</span>
+                        </div>
+                    `;
+                    feather.replace();
+                    return;
+                }
+
+                let html = '';
+                data.history.forEach(service => {
+                    html += `
+                        <div class="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i data-feather="check-circle" class="text-green-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">${service.serviceType}</h4>
+                                    <p class="text-sm text-gray-600">Completed: ${new Date(service.serviceDate).toLocaleDateString()}</p>
+                                    <p class="text-sm text-gray-600">Vehicle: ${service.vehicleCompany} ${service.vehicleModel}</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full">Completed</span>
+                        </div>
+                    `;
+                });
+
+                historyContainer.innerHTML = html;
+                feather.replace();
+            } catch (error) {
+                console.error('Error loading service history:', error);
+                document.getElementById('service-history').innerHTML = `
+                    <div class="flex items-center justify-center py-8 text-red-500">
+                        <i data-feather="alert-circle" class="mr-2"></i>
+                        <span>Error loading service history</span>
+                    </div>
+                `;
+                feather.replace();
+            }
+        }
+
+        async function loadPendingServices() {
+            try {
+                const response = await fetch('/api/user/pending-services');
+                const data = await response.json();
+                
+                const pendingContainer = document.getElementById('pending-services');
+                
+                if (!data.doorServices?.length && !data.roadsideAssists?.length) {
+                    pendingContainer.innerHTML = `
+                        <div class="flex items-center justify-center py-8 text-gray-500">
+                            <i data-feather="calendar" class="mr-2"></i>
+                            <span>No pending services</span>
+                        </div>
+                    `;
+                    feather.replace();
+                    return;
+                }
+
+                let html = '';
+                
+                // Add door services
+                if (data.doorServices) {
+                    data.doorServices.forEach(service => {
+                        html += `
+                            <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-feather="home" class="text-yellow-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Door Service - ${service.serviceType}</h4>
+                                        <p class="text-sm text-gray-600">Scheduled: ${new Date(service.serviceDate).toLocaleDateString()}</p>
+                                        <p class="text-sm text-gray-600">Vehicle: ${service.vehicleCompany} ${service.vehicleModel}</p>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm rounded-full">${service.status}</span>
+                            </div>
+                        `;
+                    });
+                }
+
+                // Add roadside assistance
+                if (data.roadsideAssists) {
+                    data.roadsideAssists.forEach(assist => {
+                        html += `
+                            <div class="flex items-center justify-between p-4 bg-orange-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-feather="tool" class="text-orange-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Roadside Assistance - ${assist.issueType}</h4>
+                                        <p class="text-sm text-gray-600">Requested: ${new Date(assist.createdAt).toLocaleDateString()}</p>
+                                        <p class="text-sm text-gray-600">Vehicle: ${assist.vehicleModel}</p>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 bg-orange-100 text-orange-800 text-sm rounded-full">${assist.status}</span>
+                            </div>
+                        `;
+                    });
+                }
+
+                pendingContainer.innerHTML = html;
+                feather.replace();
+            } catch (error) {
+                console.error('Error loading pending services:', error);
+                document.getElementById('pending-services').innerHTML = `
+                    <div class="flex items-center justify-center py-8 text-red-500">
+                        <i data-feather="alert-circle" class="mr-2"></i>
+                        <span>Error loading pending services</span>
+                    </div>
+                `;
+                feather.replace();
+            }
+        }
+
+        async function loadSparePartsOrders() {
+            try {
+                if (!currentUser) return;
+                
+                const response = await fetch(`/api/orders/user/${currentUser.id}`);
+                const data = await response.json();
+                
+                const ordersContainer = document.getElementById('spare-parts-orders');
+                
+                if (!data.orders?.length) {
+                    ordersContainer.innerHTML = `
+                        <div class="flex items-center justify-center py-8 text-gray-500">
+                            <i data-feather="package" class="mr-2"></i>
+                            <span>No orders placed yet</span>
+                        </div>
+                    `;
+                    feather.replace();
+                    return;
+                }
+
+                let html = '';
+                data.orders.forEach(order => {
+                    const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
+                    html += `
+                        <div class="flex items-center justify-between p-4 bg-purple-50 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i data-feather="package" class="text-purple-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Order #${order.orderNumber}</h4>
+                                    <p class="text-sm text-gray-600">${totalItems} items • ₹${order.total}</p>
+                                    <p class="text-sm text-gray-600">Placed: ${new Date(order.createdAt).toLocaleDateString()}</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full">${order.orderStatus}</span>
+                        </div>
+                    `;
+                });
+
+                ordersContainer.innerHTML = html;
+                feather.replace();
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('spare-parts-orders').innerHTML = `
+                    <div class="flex items-center justify-center py-8 text-red-500">
+                        <i data-feather="alert-circle" class="mr-2"></i>
+                        <span>Error loading orders</span>
+                    </div>
+                `;
+                feather.replace();
+            }
+        }
+
+        // Utility Functions
+        function exportHistory() {
+            showNotification('Export', 'Preparing your service history export...', 'info');
+        }
+
+        function trackAllOrders() {
+            showNotification('Tracking', 'Opening order tracking page...', 'info');
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/api/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                window.location.href = '/login';
+            }
+        }
+
+        // Notification System
+        function showNotification(title, message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const notificationTitle = document.getElementById('notification-title');
+            const notificationMessage = document.getElementById('notification-message');
+            const notificationIcon = document.getElementById('notification-icon');
+            
+            // Set content and styling based on type
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            
+            let iconName, bgColor, textColor, iconColor;
+            switch(type) {
+                case 'success':
+                    iconName = 'check-circle';
+                    bgColor = 'bg-green-100';
+                    textColor = 'text-green-800';
+                    iconColor = 'text-green-500';
+                    break;
+                case 'error':
+                    iconName = 'alert-circle';
+                    bgColor = 'bg-red-100';
+                    textColor = 'text-red-800';
+                    iconColor = 'text-red-500';
+                    break;
+                case 'warning':
+                    iconName = 'alert-triangle';
+                    bgColor = 'bg-yellow-100';
+                    textColor = 'text-yellow-800';
+                    iconColor = 'text-yellow-500';
+                    break;
+                default: // info
+                    iconName = 'info';
+                    bgColor = 'bg-blue-100';
+                    textColor = 'text-blue-800';
+                    iconColor = 'text-blue-500';
+            }
+            
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 notification flex items-start ${bgColor} ${textColor}`;
+            notificationIcon.className = `${iconColor} mr-3`;
+            notificationIcon.setAttribute('data-feather', iconName);
+            feather.replace();
+            
+            notification.classList.remove('hidden');
+            
+            // Auto-hide after 5 seconds
+            setTimeout(hideNotification, 5000);
+        }
+        
+        function hideNotification() {
+            document.getElementById('notification').classList.add('hidden');
+        }
+
+        // Check authentication and load user data
+        async function checkAuthAndLoadUser() {
+            try {
+                const response = await fetch('/api/auth-status');
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                currentUser = data.user;
+                document.getElementById('username').textContent = data.user.username;
+                document.getElementById('welcome-username').textContent = data.user.username;
+                document.getElementById('user-role').textContent = data.user.role === 'admin' ? 'Administrator' : 'Premium Member';
+                
+                return data.user;
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/login';
+            }
+        }
+
+        // Initial data load
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check authentication and load user data
+            const user = await checkAuthAndLoadUser();
+            if (user) {
+                showNotification('Welcome back!', `Hello ${user.username}, ready to manage your vehicles?`, 'success');
+                await loadUserStats();
+                await loadRecentActivity();
+            }
+        });
+    </script>
+</body>
+</html>

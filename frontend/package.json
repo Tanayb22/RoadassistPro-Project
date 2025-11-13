@@ -1,0 +1,14 @@
+{
+  "name": "auth-app-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for Authentication App",
+  "main": "public/index.html",
+  "scripts": {
+    "start": "echo 'Frontend files are served by the backend server'",
+    "build": "echo 'No build process needed for static files'"
+  },
+  "keywords": ["frontend", "html", "css", "javascript"],
+  "author": "",
+  "license": "MIT"
+}
+

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - AutoCare Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Your existing CSS styles */
+        :root {
+            --primary: #3a86ff;
+            --secondary: #8338ec;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .employee-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--dark);
+            color: white;
+            padding: 1rem 2rem;
+        }
+
+        .refresh-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--light);
+            border-bottom: 1px solid #ddd;
+        }
+
+        .refresh-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .refresh-btn:hover {
+            background: #2980b9;
+        }
+
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        main {
+            padding: 2rem;
+        }
+
+        .section-title {
+            color: var(--dark);
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .requests-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .request-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--primary);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .request-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .request-card.roadside {
+            border-left-color: var(--danger);
+        }
+
+        .request-card.completed {
+            border-left-color: var(--success);
+            opacity: 0.8;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .card-header h3 {
+            color: var(--dark);
+            margin: 0;
+        }
+
+        .service-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .roadside-badge {
+            background: var(--danger);
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-in-progress { background: #cce7ff; color: #004085; }
+        .status-completed { background: #d4edda; color: #155724; }
+
+        .card-details {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-item i {
+            color: var(--primary);
+            width: 16px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219653;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #bdc3c7;
+        }
+
+        .map-link {
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .map-link:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .card-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1><i class="fas fa-tools"></i> Employee Dashboard</h1>
+            <p>Manage Service Requests & Roadside Assistance</p>
+        </header>
+
+        <div class="employee-info">
+            <div>
+                <strong>Welcome, <span id="employee-name">Employee</span>!</strong>
+            </div>
+            <div>
+                <i class="fas fa-circle" style="color: var(--success);"></i>
+                <span>Online</span>
+            </div>
+        </div>
+
+        <div class="refresh-section">
+            <div class="auto-refresh">
+                <input type="checkbox" id="auto-refresh" checked>
+                <label for="auto-refresh">Auto-refresh every 30 seconds</label>
+            </div>
+            <button class="refresh-btn" id="refresh-btn">
+                <i class="fas fa-sync-alt"></i> Refresh Now
+            </button>
+        </div>
+
+        <main>
+            <section>
+                <h2 class="section-title"><i class="fas fa-clock"></i> Active Requests</h2>
+                <div id="active-requests" class="requests-grid">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading active requests...</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-title"><i class="fas fa-check-circle"></i> Completed Requests</h2>
+                <div id="completed-requests" class="requests-grid">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading completed requests...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let refreshInterval = null;
+        let autoRefreshEnabled = true;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Employee dashboard loading...');
+            await checkEmployeeAuth();
+            setupEventListeners();
+            loadRequests();
+            startAutoRefresh();
+        });
+
+        async function checkEmployeeAuth() {
+            try {
+                console.log('🔐 Checking employee authentication...');
+                const response = await fetch(`${API_BASE}/api/employee/auth-status`, {
+                    credentials: 'include' // 🔥 IMPORTANT: Include session cookies
+                });
+                
+                console.log('📡 Auth status response:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`Auth check failed: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('📊 Auth data:', data);
+                
+                if (!data.authenticated || !data.employee) {
+                    console.log('❌ Not authenticated, redirecting to login');
+                    window.location.href = `${API_BASE}/employee-login`;
+                    return;
+                }
+                
+                console.log('✅ Employee authenticated:', data.employee);
+                document.getElementById('employee-name').textContent = data.employee.username;
+                
+            } catch (error) {
+                console.error('❌ Auth check failed:', error);
+                showError('Authentication failed: ' + error.message);
+                setTimeout(() => {
+                    window.location.href = `${API_BASE}/employee-login`;
+                }, 3000);
+            }
+        }
+
+        function setupEventListeners() {
+            // Refresh button
+            document.getElementById('refresh-btn').addEventListener('click', () => {
+                console.log('🔄 Manual refresh triggered');
+                loadRequests();
+            });
+
+            // Auto-refresh toggle
+            document.getElementById('auto-refresh').addEventListener('change', (e) => {
+                autoRefreshEnabled = e.target.checked;
+                if (autoRefreshEnabled) {
+                    startAutoRefresh();
+                } else {
+                    stopAutoRefresh();
+                }
+            });
+        }
+
+        function startAutoRefresh() {
+            if (refreshInterval) clearInterval(refreshInterval);
+            refreshInterval = setInterval(() => {
+                if (autoRefreshEnabled) {
+                    console.log('🔄 Auto-refresh triggered');
+                    loadRequests();
+                }
+            }, 30000);
+        }
+
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+        }
+
+        async function loadRequests() {
+            const refreshBtn = document.getElementById('refresh-btn');
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            refreshBtn.disabled = true;
+
+            try {
+                console.log('📡 Fetching employee requests...');
+                const response = await fetch(`${API_BASE}/api/employee/dashboard-requests`, {
+                    credentials: 'include' // 🔥 IMPORTANT: Include session cookies
+                });
+                
+                console.log('📡 Requests response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('📊 Requests data:', data);
+                
+                if (data.success) {
+                    renderRequests(data);
+                } else {
+                    throw new Error(data.message || 'Failed to load requests');
+                }
+            } catch (error) {
+                console.error('❌ Error loading requests:', error);
+                showError('Failed to load requests: ' + error.message);
+            } finally {
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Now';
+                refreshBtn.disabled = false;
+            }
+        }
+
+        function renderRequests(data) {
+            const activeContainer = document.getElementById('active-requests');
+            const completedContainer = document.getElementById('completed-requests');
+
+            console.log('🎨 Rendering requests...');
+
+            // Combine and sort all requests
+            const allRequests = [
+                ...(data.doorServiceRequests || []).map(req => ({ ...req, type: 'door' })),
+                ...(data.roadsideRequests || []).map(req => ({ ...req, type: 'roadside' }))
+            ].sort((a, b) => new Date(b.createdAt || b.serviceDate) - new Date(a.createdAt || a.serviceDate));
+
+            // Separate active and completed
+            const activeRequests = allRequests.filter(req => 
+                req.status === 'pending' || req.status === 'in-progress'
+            );
+            const completedRequests = allRequests.filter(req => 
+                req.status === 'completed'
+            );
+
+            console.log(`📊 Found ${activeRequests.length} active, ${completedRequests.length} completed requests`);
+
+            // Render active requests
+            if (activeRequests.length > 0) {
+                activeContainer.innerHTML = activeRequests.map(request => createRequestCard(request)).join('');
+            } else {
+                activeContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>No Active Requests</h3>
+                        <p>All requests are completed. Great job!</p>
+                    </div>
+                `;
+            }
+
+            // Render completed requests
+            if (completedRequests.length > 0) {
+                completedContainer.innerHTML = completedRequests.map(request => createRequestCard(request)).join('');
+            } else {
+                completedContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <h3>No Completed Requests</h3>
+                        <p>Completed requests will appear here</p>
+                    </div>
+                `;
+            }
+
+            // Add event listeners to buttons
+            document.querySelectorAll('.complete-btn').forEach(btn => {
+                btn.addEventListener('click', handleCompletion);
+            });
+        }
+
+        function createRequestCard(request) {
+            const isRoadside = request.type === 'roadside';
+            const isCompleted = request.status === 'completed';
+            
+            const issue = isRoadside ? (request.issueType || request.issue) : request.serviceType;
+            const address = request.location?.address || 
+                           (request.location ? `Lat: ${request.location.latitude?.toFixed(4)}, Lon: ${request.location.longitude?.toFixed(4)}` : 'Location not available');
+
+            return `
+                <div class="request-card ${isRoadside ? 'roadside' : ''} ${isCompleted ? 'completed' : ''}">
+                    <div class="card-header">
+                        <div>
+                            <h3>${isRoadside ? '🚗 Roadside Assistance' : '🛠️ Door Service'}</h3>
+                            <div class="service-badge ${isRoadside ? 'roadside-badge' : ''}">
+                                ${isRoadside ? 'Emergency' : 'Scheduled'}
+                            </div>
+                        </div>
+                        <div class="status-badge status-${request.status}">
+                            ${request.status.replace('-', ' ')}
+                        </div>
+                    </div>
+                    
+                    <div class="card-details">
+                        <div class="detail-item">
+                            <i class="fas fa-user"></i>
+                            <span><strong>Customer:</strong> ${request.userName} (${request.userPhone})</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-car"></i>
+                            <span><strong>Vehicle:</strong> ${request.vehicleModel} (${request.vehicleType})</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-tools"></i>
+                            <span><strong>Service:</strong> ${issue}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span><strong>Location:</strong> ${address}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span><strong>Requested:</strong> ${new Date(request.createdAt || request.serviceDate).toLocaleString()}</span>
+                        </div>
+                        ${isRoadside ? `
+                            <a href="https://maps.google.com/?q=${request.location.latitude},${request.location.longitude}" 
+                               target="_blank" class="map-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Open in Google Maps
+                            </a>
+                        ` : ''}
+                    </div>
+
+                    ${!isCompleted ? `
+                        <div class="action-buttons">
+                            <button class="btn btn-success complete-btn" 
+                                    data-id="${request._id}" 
+                                    data-type="${request.type}">
+                                <i class="fas fa-check"></i> Mark Complete
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-check"></i>
+                            <span><strong>Completed:</strong> ${new Date(request.updatedAt).toLocaleString()}</span>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        async function handleCompletion(event) {
+            const requestId = event.target.getAttribute('data-id');
+            const serviceType = event.target.getAttribute('data-type');
+            
+            if (!confirm('Are you sure you want to mark this service as complete?')) {
+                return;
+            }
+
+            let endpoint = '';
+            let body = {};
+            
+            if (serviceType === 'door') {
+                const mileage = prompt("Enter final mileage (in km):");
+                const feedback = prompt("Enter your feedback for the customer:");
+                if (!mileage || !feedback) return;
+                
+                endpoint = `${API_BASE}/api/vehicle-services/${requestId}/complete`;
+                body = { 
+                    mileage: parseFloat(mileage), 
+                    employeeFeedback: feedback 
+                };
+            } else if (serviceType === 'roadside') {
+                const feedback = prompt("Enter service completion notes:");
+                if (!feedback) return;
+                
+                endpoint = `${API_BASE}/api/roadside-assist/${requestId}/complete`;
+                body = { employeeFeedback: feedback };
+            }
+
+            try {
+                const button = event.target;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                button.disabled = true;
+
+                const response = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('Service marked as complete!');
+                    loadRequests();
+                } else {
+                    throw new Error(data.message || 'Failed to complete service');
+                }
+            } catch (error) {
+                console.error('Completion error:', error);
+                alert('Failed to complete service: ' + error.message);
+            }
+        }
+
+        function showSuccess(message) {
+            // You can add a toast notification here
+            console.log('✅ Success:', message);
+            alert('✅ ' + message); // Simple alert for now
+        }
+
+        function showError(message) {
+            const activeContainer = document.getElementById('active-requests');
+            activeContainer.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

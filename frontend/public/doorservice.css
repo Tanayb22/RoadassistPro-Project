@@ -1,0 +1,363 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    color: #333;
+    line-height: 1.6;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+header {
+    background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+h1:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: #3498db;
+    border-radius: 3px;
+}
+
+.user-info {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.user-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.user-detail {
+    display: flex;
+    align-items: center;
+}
+
+.user-detail i {
+    margin-right: 10px;
+    font-size: 18px;
+    color: #3498db;
+    width: 20px;
+    text-align: center;
+}
+
+.services-container {
+    padding: 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.service-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    transition: all 0.3s ease;
+    border-left: 4px solid #3498db;
+    cursor: pointer;
+    position: relative;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.service-card.selected {
+    background: #e3f2fd;
+    border-left: 4px solid #e74c3c;
+}
+
+.service-icon {
+    font-size: 36px;
+    color: #3498db;
+    margin-bottom: 15px;
+}
+
+.service-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+.service-description {
+    color: #7f8c8d;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.service-price {
+    font-weight: 700;
+    color: #e74c3c;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.service-details {
+    display: none;
+    margin-top: 15px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 3px solid #1abc9c;
+}
+
+.service-card.selected .service-details {
+    display: block;
+}
+
+.service-features {
+    margin-top: 10px;
+}
+
+.service-features li {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.service-features i {
+    color: #1abc9c;
+    margin-right: 8px;
+    margin-top: 4px;
+}
+
+.service-options {
+    margin-top: 15px;
+    display: none;
+}
+
+.service-card.selected .service-options {
+    display: block;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+    font-size: 16px;
+    color: #333;
+    transition: all 0.3s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.vehicle-details {
+    padding: 20px 30px;
+    background: #f8f9fa;
+    border-top: 1px solid #eaeaea;
+}
+
+.vehicle-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.location-section {
+    padding: 20px 30px;
+    background: #f8f9fa;
+    border-top: 1px solid #eaeaea;
+}
+
+.location-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.booking-section {
+    padding: 20px 30px;
+    background: #f8f9fa;
+    border-top: 1px solid #eaeaea;
+}
+
+.booking-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.time-slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.time-slot {
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.time-slot:hover {
+    border-color: #3498db;
+}
+
+.time-slot.selected {
+    background: #3498db;
+    color: white;
+    border-color: #3498db;
+}
+
+.map-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+button {
+    padding: 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#locate-me-btn {
+    background: #1abc9c;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#locate-me-btn:hover {
+    background: #16a085;
+    transform: translateY(-2px);
+}
+
+#update-address-btn {
+    background: #3498db;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#update-address-btn:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+}
+
+.submit-section {
+    padding: 20px 30px;
+    text-align: center;
+    border-top: 1px solid #eaeaea;
+}
+
+button[type="submit"] {
+    background: #e74c3c;
+    color: white;
+    padding: 16px 30px;
+    font-size: 18px;
+}
+
+button[type="submit"]:hover {
+    background: #c0392b;
+    transform: translateY(-2px);
+}
+
+.success-message {
+    background: #d4edda;
+    color: #155724;
+    padding: 12px;
+    border-radius: 6px;
+    margin-top: 20px;
+    text-align: center;
+    display: none;
+}
+
+.instruction {
+    font-size: 14px;
+    color: #7f8c8d;
+    margin-top: 5px;
+    font-style: italic;
+}
+
+.service-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #e74c3c;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .vehicle-inputs,
+    .location-inputs,
+    .booking-inputs,
+    .map-buttons {
+        grid-template-columns: 1fr;
+    }
+    
+    .time-slots {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .services-container {
+        grid-template-columns: 1fr;
+    }
+}

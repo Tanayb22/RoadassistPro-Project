@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Godown Inventory Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto p-8">
+        <h1 class="text-4xl font-extrabold text-gray-900 text-center mb-6">Godown Inventory Management</h1>
+        <p class="text-center text-gray-600 mb-10">Manage stock levels, reorder levels, and view all spare parts.</p>
+
+        <!-- Low Stock Alert Section -->
+        <div id="low-stock-alert" class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-6 rounded-lg hidden">
+            <p><i class="fas fa-exclamation-triangle mr-2"></i>**LOW STOCK WARNING:** <span id="low-stock-count">0</span> items are below the reorder level. Review inventory immediately.</p>
+        </div>
+
+        <div class="mb-10 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div class="flex items-center w-full md:w-1/2">
+                <input type="text" id="search-input" placeholder="Search by name or SKU..." class="w-full px-4 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button id="search-button" class="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <button id="add-new-part-btn" class="bg-green-600 text-white px-6 py-2 rounded-lg shadow-md hover:bg-green-700 transition-colors"><i class="fas fa-plus-circle mr-2"></i>Add New Part</button>
+        </div>
+
+        <div id="loading-message" class="text-center text-gray-500 py-10">
+            <i class="fas fa-spinner fa-spin text-4xl"></i>
+            <p class="mt-4">Loading inventory...</p>
+        </div>
+
+        <div id="inventory-table-container" class="bg-white p-6 rounded-xl shadow-lg hidden overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead>
+                    <tr>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SKU</th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price (₹)</th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reorder Level</th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-table-body" class="bg-white divide-y divide-gray-200">
+                    <!-- Table rows will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add Part Modal -->
+        <div id="add-part-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden">
+            <div class="bg-white p-8 rounded-lg shadow-xl w-11/12 max-w-lg relative">
+                <h2 class="text-2xl font-bold mb-4">Add New Part</h2>
+                <form id="add-part-form" class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1">Image URL (Optional)</label>
+                        <input type="url" name="imageUrl" placeholder="e.g., https://placehold.co/100" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1">SKU</label>
+                        <input type="text" name="sku" required class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1">Name</label>
+                        <input type="text" name="name" required class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-1">Price (₹)</label>
+                            <input type="number" name="price" required class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-1">Quantity</label>
+                            <input type="number" name="quantity" required class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-1">Reorder Level</label>
+                            <input type="number" name="reorderLevel" required class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-4 mt-6">
+                        <button type="button" id="close-add-part-modal-btn" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-md hover:bg-gray-400">Cancel</button>
+                        <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">Add Part</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inventoryTableBody = document.getElementById('inventory-table-body');
+            const inventoryTableContainer = document.getElementById('inventory-table-container');
+            const loadingMessage = document.getElementById('loading-message');
+            const searchInput = document.getElementById('search-input');
+            const searchButton = document.getElementById('search-button');
+            const addPartBtn = document.getElementById('add-new-part-btn');
+            const addPartModal = document.getElementById('add-part-modal');
+            const closeAddPartModalBtn = document.getElementById('close-add-part-modal-btn');
+            const addPartForm = document.getElementById('add-part-form');
+            const lowStockAlert = document.getElementById('low-stock-alert');
+            const lowStockCount = document.getElementById('low-stock-count');
+            const apiUrl = window.location.origin;
+
+            let allParts = [];
+
+            async function fetchInventory() {
+                loadingMessage.classList.remove('hidden');
+                inventoryTableContainer.classList.add('hidden');
+                try {
+                    const response = await fetch(`${apiUrl}/api/parts`);
+                    const data = await response.json();
+                    if (data.success) {
+                        allParts = data.parts;
+                        renderTable(allParts);
+                        checkLowStock(allParts);
+                    } else {
+                        inventoryTableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-red-500">Failed to load inventory: ${data.message}</td></tr>`;
+                    }
+                } catch (error) {
+                    inventoryTableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-red-500">Network error. Failed to fetch inventory.</td></tr>`;
+                    console.error('Fetch error:', error);
+                } finally {
+                    loadingMessage.classList.add('hidden');
+                    inventoryTableContainer.classList.remove('hidden');
+                }
+            }
+
+            function checkLowStock(parts) {
+                const lowItems = parts.filter(p => p.quantity <= p.reorderLevel && p.status !== 'out-of-stock');
+                if (lowItems.length > 0) {
+                    lowStockCount.textContent = lowItems.length;
+                    lowStockAlert.classList.remove('hidden');
+                } else {
+                    lowStockAlert.classList.add('hidden');
+                }
+            }
+
+            function renderTable(partsToRender) {
+                if (partsToRender.length === 0) {
+                    inventoryTableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-gray-500">No parts found.</td></tr>`;
+                    return;
+                }
+                
+                inventoryTableBody.innerHTML = '';
+                partsToRender.forEach(part => {
+                    const isLowStock = part.quantity <= part.reorderLevel;
+                    const stockStatus = part.status === 'out-of-stock' ? 'Out of Stock' : (isLowStock ? 'Low Stock' : 'In Stock');
+                    const statusColor = part.status === 'out-of-stock' ? 'bg-red-200 text-red-800' : (isLowStock ? 'bg-yellow-200 text-yellow-800' : 'bg-green-200 text-green-800');
+                    const placeholderImage = 'https://placehold.co/40x40/cccccc/333333?text=N/A';
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <img src="${part.imageUrl || placeholderImage}" 
+                                 alt="${part.name}" 
+                                 class="w-10 h-10 object-cover rounded-full"
+                                 onerror="this.onerror=null;this.src='${placeholderImage}';">
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${part.sku}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${part.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">₹${part.price.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <input type="number" value="${part.quantity}" class="quantity-input w-20 p-1 border rounded-md" data-id="${part._id}">
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${part.reorderLevel}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusColor}">${stockStatus}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium flex space-x-2">
+                            <button class="update-btn text-blue-600 hover:text-blue-900" data-id="${part._id}" title="Update Quantity"><i class="fas fa-sync-alt"></i></button>
+                            <button class="out-of-stock-btn text-yellow-600 hover:text-yellow-900" data-id="${part._id}" title="Mark Out of Stock"><i class="fas fa-box-open"></i></button>
+                            <button class="delete-btn text-red-600 hover:text-red-900" data-id="${part._id}" title="Delete Part"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    inventoryTableBody.appendChild(row);
+                });
+            }
+
+            // --- Event Listeners ---
+            searchButton.addEventListener('click', () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                const filteredParts = allParts.filter(part => 
+                    part.name.toLowerCase().includes(searchTerm) || part.sku.toLowerCase().includes(searchTerm)
+                );
+                renderTable(filteredParts);
+            });
+
+            addPartBtn.addEventListener('click', () => {
+                addPartModal.classList.remove('hidden');
+            });
+            
+            closeAddPartModalBtn.addEventListener('click', () => {
+                addPartModal.classList.add('hidden');
+            });
+
+            inventoryTableBody.addEventListener('click', async (e) => {
+                const target = e.target.closest('button');
+                if (!target) return;
+                const id = target.getAttribute('data-id');
+
+                if (target.classList.contains('update-btn')) {
+                    const row = target.closest('tr');
+                    const quantity = row.querySelector('.quantity-input').value;
+                    await updatePart(id, quantity);
+                } else if (target.classList.contains('out-of-stock-btn')) {
+                    await updatePart(id, 0, 'out-of-stock');
+                } else if (target.classList.contains('delete-btn')) {
+                    if (confirm(`Are you sure you want to delete SKU ${allParts.find(p => p._id === id)?.sku}? This cannot be undone.`)) {
+                        await deletePart(id);
+                    }
+                }
+            });
+
+            // --- API Calls ---
+            async function updatePart(id, quantity, status = 'in-stock') {
+                const finalStatus = status === 'out-of-stock' || parseInt(quantity) === 0 ? 'out-of-stock' : 'in-stock';
+                try {
+                    const response = await fetch(`${apiUrl}/api/parts/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ quantity: parseInt(quantity), status: finalStatus })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('Part updated successfully!');
+                        fetchInventory();
+                    } else {
+                        alert(`Error updating part: ${data.message}`);
+                    }
+                } catch (error) {
+                    alert('Network error. Failed to update part.');
+                    console.error('Update part error:', error);
+                }
+            }
+
+            async function deletePart(id) {
+                try {
+                    const response = await fetch(`${apiUrl}/api/parts/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('Part deleted successfully!');
+                        fetchInventory();
+                    } else {
+                        alert(`Error deleting part: ${data.message}`);
+                    }
+                } catch (error) {
+                    alert('Network error. Failed to delete part.');
+                    console.error('Delete part error:', error);
+                }
+            }
+
+
+            addPartForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const form = e.target;
+                const newPart = {
+                    imageUrl: form.imageUrl.value || `https://placehold.co/100x100/94A3B8/FFFFFF?text=${form.sku.value}`,
+                    sku: form.sku.value,
+                    name: form.name.value,
+                    price: parseFloat(form.price.value),
+                    quantity: parseInt(form.quantity.value),
+                    reorderLevel: parseInt(form.reorderLevel.value)
+                };
+                
+                try {
+                    const response = await fetch(`${apiUrl}/api/parts`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newPart)
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('New part added!');
+                        addPartModal.classList.add('hidden');
+                        form.reset();
+                        fetchInventory();
+                    } else {
+                        alert(`Error adding part: ${data.message}`);
+                    }
+                } catch (error) {
+                    alert('Network error. Failed to add new part.');
+                    console.error('Add part error:', error);
+                }
+            });
+
+            // Initial fetch
+            fetchInventory();
+        });
+    </script>
+</body>
+</html>

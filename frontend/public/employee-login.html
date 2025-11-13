@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="styles.css"> 
+    <style>
+        /* CSS is well-structured and functional, no changes needed */
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .form-card h1 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            background-color: #007bff;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .message {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 5px;
+        }
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <h1>Employee Login</h1>
+            <form id="employee-login-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+            <div id="message" class="message"></div>
+            <p>Don't have an account? <a href="/employee-register">Register here</a></p>
+        </div>
+    </div>
+    <script>
+    document.getElementById('employee-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const API_BASE = window.location.origin;
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        const messageDiv = document.getElementById('message');
+
+        // Disable button and show processing
+        const loginButton = form.querySelector('.btn');
+        loginButton.disabled = true;
+        loginButton.textContent = 'Logging in...';
+        messageDiv.textContent = '';
+        messageDiv.className = 'message';
+
+        console.log('🔄 Employee login attempt:', data);
+
+        try {
+            const response = await fetch(`${API_BASE}/api/employee/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include', // 🔥 CRITICAL: Include cookies/session
+                body: JSON.stringify(data)
+            });
+            
+            console.log('📡 Response status:', response.status, response.statusText);
+
+            // Get response text first to see what's actually returned
+            const responseText = await response.text();
+            console.log('📨 Raw response:', responseText);
+
+            let result;
+            try {
+                result = JSON.parse(responseText);
+                console.log('📊 Parsed result:', result);
+            } catch (parseError) {
+                console.error('❌ JSON parse error:', parseError);
+                messageDiv.className = 'message error-message';
+                messageDiv.textContent = 'Server returned invalid response';
+                return;
+            }
+            
+            if (!response.ok) {
+                messageDiv.className = 'message error-message';
+                messageDiv.textContent = result.message || `Server error: ${response.status}`;
+                return;
+            }
+
+            if (result.success) {
+                messageDiv.className = 'message success-message';
+                messageDiv.textContent = 'Login successful! Redirecting to dashboard...';
+                console.log('✅ Login successful, redirecting...');
+                
+                // Test session before redirect
+                setTimeout(async () => {
+                    try {
+                        console.log('🔍 Testing employee session...');
+                        const authCheck = await fetch(`${API_BASE}/api/employee/auth-status`, {
+                            credentials: 'include'
+                        });
+                        const authData = await authCheck.json();
+                        console.log('🔐 Auth status check:', authData);
+                        
+                        if (authData.authenticated) {
+                            console.log('🎯 Session confirmed, redirecting...');
+                            window.location.href = `${API_BASE}/employee-dashboard`;
+                        } else {
+                            console.log('❌ No session found after login');
+                            messageDiv.className = 'message error-message';
+                            messageDiv.textContent = 'Login failed: No session created';
+                        }
+                    } catch (authError) {
+                        console.error('❌ Auth check failed:', authError);
+                        window.location.href = `${API_BASE}/employee-dashboard`;
+                    }
+                }, 1000);
+            } else {
+                messageDiv.className = 'message error-message';
+                messageDiv.textContent = result.message || 'Login failed. Please check credentials.';
+                console.log('❌ Login failed:', result.message);
+            }
+        } catch (error) {
+            console.error('🌐 Network error:', error);
+            messageDiv.className = 'message error-message';
+            messageDiv.textContent = 'Network error. Please check your connection and try again.';
+        } finally {
+            loginButton.disabled = false;
+            loginButton.textContent = 'Login';
+        }
+    });
+</script>
+</body>
+</html>
